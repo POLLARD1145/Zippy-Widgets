@@ -6,7 +6,7 @@ import AuthorBio from '@components/AuthorBio.astro';
 import { getAuthor } from '@data/authors.ts';
 import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
 
-const title = 'Complete Guide to Online PDF Management — Merge, Edit & Convert Free';
+const title = 'Online PDF Management Guide: Merge, Edit & Convert Free';
 const description = 'Manage PDFs online for free: merge documents, edit pages, and convert images to PDF. Learn why browser-based PDF tools are faster, private, and require no sign-up.';
 const canonical = 'https://zippywidgets.online/blog/complete-guide-to-online-pdf-management/';
 const author = getAuthor('zippywidgets-team')!;
@@ -21,43 +21,8 @@ const updated = '2026-07-15';
       { name: 'Blog', item: 'https://zippywidgets.online/blog/' },
       { name: 'Online PDF Management Guide', item: canonical },
     ]} />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        "headline": "Complete Guide to Online PDF Management — Merge, Edit & Convert Free",
-        "description": "Manage PDFs online for free: merge documents, edit pages, and convert images to PDF. Learn why browser-based PDF tools are faster, private, and require no sign-up.",
-        "url": "https://zippywidgets.online/blog/complete-guide-to-online-pdf-management/",
-        "datePublished": "2026-07-15",
-        "dateModified": "2026-07-15",
-        "author": { "@type": "Person", "@id": "https://zippywidgets.online/about/#zippywidgets-team" },
-        "publisher": { "@type": "Organization", "name": "ZippyWidgets", "logo": { "@type": "ImageObject", "url": "https://zippywidgets.online/ZippyWidgets%20Logo.png" } },
-        "mainEntityOfPage": { "@type": "WebPage", "@id": "https://zippywidgets.online/blog/complete-guide-to-online-pdf-management/" }
-      }
-    </script>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Can I manage PDFs online without uploading files?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Browser-based PDF tools like ZippyWidgets process files locally on your device using JavaScript libraries such as pdf-lib. Your PDFs never leave your browser, so there is no upload to a server." }
-          },
-          {
-            "@type": "Question",
-            "name": "Is online PDF editing safe for sensitive documents?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Client-side PDF tools are generally safer for sensitive documents because the file stays on your device. There is no cloud storage, no server processing, and nothing retained after you close the tab." }
-          },
-          {
-            "@type": "Question",
-            "name": "What is the difference between a PDF merger and a PDF page editor?",
-            "acceptedAnswer": { "@type": "Answer", "text": "A PDF merger combines multiple PDF files into a single document. A PDF page editor changes the pages inside one PDF, such as reordering, rotating, deleting, or extracting individual pages." }
-          }
-        ]
-      }
-    </script>
+    <script type="application/ld+json" set:html={JSON.stringify({"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Complete Guide to Online PDF Management — Merge, Edit & Convert Free", "description": "Manage PDFs online for free: merge documents, edit pages, and convert images to PDF. Learn why browser-based PDF tools are faster, private, and require no sign-up.", "url": "https://zippywidgets.online/blog/complete-guide-to-online-pdf-management/", "datePublished": "2026-07-15", "dateModified": "2026-07-15", "author": {"@type": "Person", "@id": "https://zippywidgets.online/about/#zippywidgets-team"}, "publisher": {"@type": "Organization", "name": "ZippyWidgets", "logo": {"@type": "ImageObject", "url": "https://zippywidgets.online/ZippyWidgets%20Logo.png"}}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://zippywidgets.online/blog/complete-guide-to-online-pdf-management/"}})} />
+    <script type="application/ld+json" set:html={JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I manage PDFs online without uploading files?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Browser-based PDF tools like ZippyWidgets process files locally on your device using JavaScript libraries such as pdf-lib. Your PDFs never leave your browser, so there is no upload to a server."}}, {"@type": "Question", "name": "Is online PDF editing safe for sensitive documents?", "acceptedAnswer": {"@type": "Answer", "text": "Client-side PDF tools are generally safer for sensitive documents because the file stays on your device. There is no cloud storage, no server processing, and nothing retained after you close the tab."}}, {"@type": "Question", "name": "What is the difference between a PDF merger and a PDF page editor?", "acceptedAnswer": {"@type": "Answer", "text": "A PDF merger combines multiple PDF files into a single document. A PDF page editor changes the pages inside one PDF, such as reordering, rotating, deleting, or extracting individual pages."}}]})} />
   </Fragment>
   <Nav />
 

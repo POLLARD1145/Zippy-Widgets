@@ -7,7 +7,7 @@ import LastUpdated from '@components/LastUpdated.astro';
 import { getAuthor } from '@data/authors.ts';
 
 const title = 'How AI Is Changing the 2026 FIFA World Cup Forever | ZippyWidgets';
-const description = 'The FIFA World Cup 2026 is the largest live AI deployment in sports history. From IMU sensors in the match ball to the Miami Command Center, here';
+const description = 'How AI runs the 2026 World Cup: sensor match balls, 4D player tracking and the Miami command centre, explained in plain English.';
 const canonical = 'https://zippywidgets.online/blog/ai-world-cup-2026/';
 const author = getAuthor('zippywidgets-team')!;
 ---
@@ -15,53 +15,8 @@ const author = getAuthor('zippywidgets-team')!;
 <Layout title={title} description={description} canonical={canonical}>
   <Nav />
 
-  <script type="application/ld+json">
-    {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "How AI Is Changing the 2026 FIFA World Cup Forever",
-    "description": "The FIFA World Cup 2026 is the largest live AI deployment in sports history. From IMU sensors in the Trionda match ball to the Miami Command Center, here's how machine learning is rewriting football.",
-    "url": "https://zippywidgets.online/blog/ai-world-cup-2026/",
-    "publisher": { "@type": "Organization", "name": "ZippyWidgets", "url": "https://zippywidgets.online/" },
-    "author": { "@type": "Person", "@id": "https://zippywidgets.online/about/#zippywidgets-team" },
-    "datePublished": "2026-07-10",
-    "dateModified": "2026-07-10",
-    "keywords": ["FIFA World Cup 2026", "AI in sports", "Semi-Automated Offside Technology", "Football AI Pro", "Trionda ball", "Hawk-Eye 4D", "Miami Command Center", "world cup 2026 schedule", "world cup games", "AI football"]
-  }
-  </script>
-  <script type="application/ld+json">
-    {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "What AI technology is used at the 2026 FIFA World Cup?",
-        "acceptedAnswer": { "@type": "Answer", "text": "The 2026 FIFA World Cup uses the Trionda ball with an IMU sensor (500 readings/second), Semi-Automated Offside Technology (SAOT) with 12 Hawk-Eye 4D cameras tracking 29 body points per player, Football AI Pro for tactical coaching, and a central AI command center in Miami managing all 16 host cities." }
-      },
-      {
-        "@type": "Question",
-        "name": "How does Semi-Automated Offside Technology work at World Cup 2026?",
-        "acceptedAnswer": { "@type": "Answer", "text": "SAOT uses 12 roof-mounted Hawk-Eye 4D cameras that track 29 skeletal body points on every player at 50 frames per second. The AI calculates precise offside lines and sends an automated alert directly to the referee's earpiece within seconds of an incident occurring." }
-      },
-      {
-        "@type": "Question",
-        "name": "What is Football AI Pro?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Football AI Pro is a generative AI tool built on FIFA's custom Football Language model. All 48 World Cup nations can query it in natural language to access opponent tendencies, physical player metrics, and predictive 3D strategy simulations — equalising the data gap between powerhouse nations and tournament debutants." }
-      },
-      {
-        "@type": "Question",
-        "name": "Where is the 2026 World Cup being held?",
-        "acceptedAnswer": { "@type": "Answer", "text": "The 2026 FIFA World Cup is hosted across 16 cities in the United States, Canada, and Mexico. It is the first World Cup to feature 48 teams, playing 104 total matches — the largest edition in the tournament's history." }
-      },
-      {
-        "@type": "Question",
-        "name": "How is AI being used in World Cup 2026 refereeing?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Referees wear lightweight head-mounted cameras whose footage is stabilised in real time by AI computer vision, reducing jitter by up to 60% for broadcast quality. The Trionda match ball transmits touch data 500 times per second to VAR officials, and SAOT delivers automated offside decisions to the referee's earpiece without human VAR review." }
-      }
-    ]
-  }
-  </script>
+  <script type="application/ld+json" set:html={JSON.stringify({"@context": "https://schema.org", "@type": "Article", "headline": "How AI Is Changing the 2026 FIFA World Cup Forever", "description": "The FIFA World Cup 2026 is the largest live AI deployment in sports history. From IMU sensors in the Trionda match ball to the Miami Command Center, here's how machine learning is rewriting football.", "url": "https://zippywidgets.online/blog/ai-world-cup-2026/", "publisher": {"@type": "Organization", "name": "ZippyWidgets", "url": "https://zippywidgets.online/"}, "author": {"@type": "Person", "@id": "https://zippywidgets.online/about/#zippywidgets-team"}, "datePublished": "2026-07-10", "dateModified": "2026-07-10", "keywords": ["FIFA World Cup 2026", "AI in sports", "Semi-Automated Offside Technology", "Football AI Pro", "Trionda ball", "Hawk-Eye 4D", "Miami Command Center", "world cup 2026 schedule", "world cup games", "AI football"]})} />
+  <script type="application/ld+json" set:html={JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What AI technology is used at the 2026 FIFA World Cup?", "acceptedAnswer": {"@type": "Answer", "text": "The 2026 FIFA World Cup uses the Trionda ball with an IMU sensor (500 readings/second), Semi-Automated Offside Technology (SAOT) with 12 Hawk-Eye 4D cameras tracking 29 body points per player, Football AI Pro for tactical coaching, and a central AI command center in Miami managing all 16 host cities."}}, {"@type": "Question", "name": "How does Semi-Automated Offside Technology work at World Cup 2026?", "acceptedAnswer": {"@type": "Answer", "text": "SAOT uses 12 roof-mounted Hawk-Eye 4D cameras that track 29 skeletal body points on every player at 50 frames per second. The AI calculates precise offside lines and sends an automated alert directly to the referee's earpiece within seconds of an incident occurring."}}, {"@type": "Question", "name": "What is Football AI Pro?", "acceptedAnswer": {"@type": "Answer", "text": "Football AI Pro is a generative AI tool built on FIFA's custom Football Language model. All 48 World Cup nations can query it in natural language to access opponent tendencies, physical player metrics, and predictive 3D strategy simulations — equalising the data gap between powerhouse nations and tournament debutants."}}, {"@type": "Question", "name": "Where is the 2026 World Cup being held?", "acceptedAnswer": {"@type": "Answer", "text": "The 2026 FIFA World Cup is hosted across 16 cities in the United States, Canada, and Mexico. It is the first World Cup to feature 48 teams, playing 104 total matches — the largest edition in the tournament's history."}}, {"@type": "Question", "name": "How is AI being used in World Cup 2026 refereeing?", "acceptedAnswer": {"@type": "Answer", "text": "Referees wear lightweight head-mounted cameras whose footage is stabilised in real time by AI computer vision, reducing jitter by up to 60% for broadcast quality. The Trionda match ball transmits touch data 500 times per second to VAR officials, and SAOT delivers automated offside decisions to the referee's earpiece without human VAR review."}}]})} />
 <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
     <a class="back-btn" href="/blog/">← Back to Blog</a>
 

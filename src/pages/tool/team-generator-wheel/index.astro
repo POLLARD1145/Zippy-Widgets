@@ -1,0 +1,36 @@
+---
+import WheelToolPage from '@components/WheelToolPage.astro';
+
+const faqs = [
+  { q: 'How do I split people into random teams?', a: 'Enter everyone\'s name, choose the number of teams, and press "Make random teams". Names are shuffled with a cryptographic random generator and dealt evenly into teams.' },
+  { q: 'What if the numbers do not divide evenly?', a: 'Teams are filled in turn, so they differ in size by at most one person.' },
+  { q: 'Can I pick team captains first?', a: 'Yes. Spin the wheel with "Remove winner after each spin" ticked to pick captains one by one, then make teams from the remaining names.' },
+];
+---
+
+<WheelToolPage
+  slug="team-generator-wheel"
+  title="Random Team Generator: Split Names into Teams Instantly"
+  description="Free random team generator. Paste names, choose how many teams, and get fair, evenly sized random teams in one click. Plus a spinner wheel for captains."
+  name="Random Team Generator"
+  h1="Random Team Generator"
+  intro="Paste your names, choose how many teams, and split everyone into fair random groups. Or spin the wheel to pick captains."
+  icon="👥"
+  entries={['Alex', 'Sam', 'Jordan', 'Taylor', 'Morgan', 'Casey', 'Riley', 'Jamie', 'Avery', 'Quinn']}
+  mode="teams"
+  faqs={faqs}
+>
+  <h2>How to make random teams</h2>
+  <ol>
+    <li>Paste or import your list of names (one per line).</li>
+    <li>Set <strong>Number of teams</strong>.</li>
+    <li>Press <strong>Make random teams</strong>. Press it again for a fresh shuffle.</li>
+  </ol>
+  <h3>Great for</h3>
+  <ul>
+    <li><strong>Teachers:</strong> group work and classroom quizzes.</li>
+    <li><strong>Sports:</strong> five-a-side, pickup basketball and PE lessons.</li>
+    <li><strong>Work:</strong> breakout rooms, hackathons and team-building.</li>
+    <li><strong>Game night:</strong> trivia teams, charades and Pictionary.</li>
+  </ul>
+</WheelToolPage>

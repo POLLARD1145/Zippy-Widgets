@@ -11,6 +11,7 @@ const title = 'Strong Password Generator — Free & Secure, No Sign-up';
 const description = 'Generate strong, secure, random passwords instantly. Customise length and character types. No data stored, no sign-up, works 100% in your browser.';
 const canonical = 'https://zippywidgets.online/tool/password-generator/';
 const updated = '2026-07-17';
+import ToolHero from '@components/ToolHero.astro';
 ---
 
 <Layout title={title} description={description} canonical={canonical}>
@@ -74,15 +75,7 @@ const updated = '2026-07-17';
   }
   </script>
 <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <a class="back-btn" href="/">← Back to all tools</a>
-
-    <div class="tool-header">
-      <span class="icon">🔐</span>
-      <div>
-        <h1>Strong Password Generator — Create Secure Random Passwords</h1>
-        <p>Generate strong, random passwords instantly. Choose length and character types. No data stored, no sign-up, 100% browser-based.</p>
-      </div>
-    </div>
+    <ToolHero updated={updated} name={`Password Generator`} icon={`🔐`} h1={`Strong Password Generator — Create Secure Random Passwords`} intro={`Generate strong, random passwords instantly. Choose length and character types. No data stored, no sign-up, 100% browser-based.`} />
 
     <AiAnswer
       tool="Password Generator"

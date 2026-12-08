@@ -1,87 +1,90 @@
 ---
-import { tools } from '@data/tools.ts';
+import { catalog } from '@data/catalog.ts';
+import { posts, postUrl } from '@data/posts.ts';
 
-const toolLinks = tools.filter(t => t.href !== '/game/');
 const gameLinks = [
   { href: '/game/', label: 'Games Hub' },
-  { href: '/game/wordle/', label: 'Daily Wordle' },
-  { href: '/game/aetherforge/', label: 'AetherForge' },
-  { href: '/game/word-scramble/', label: 'Word Scramble' },
-  { href: '/game/emoji-memory/', label: 'Emoji Memory' },
-  { href: '/game/emoji-geography/', label: 'Emoji Geography' },
-  { href: '/game/rock-paper-scissors/', label: 'Rock Paper Scissors' },
+  { href: '/game/wordle/', label: 'Daily Word Guess' },
   { href: '/game/sudoku/', label: 'Daily Sudoku' },
+  { href: '/game/word-scramble/', label: 'Word Scramble' },
+  { href: '/game/aetherforge/', label: 'AetherForge' },
+  { href: '/game/emoji-geography/', label: 'Emoji Geography' },
+  { href: '/game/emoji-memory/', label: 'Emoji Memory' },
+  { href: '/game/rock-paper-scissors/', label: 'Rock Paper Scissors' },
 ];
+const cols = [
+  catalog.find((g) => g.id === 'age')!,
+  catalog.find((g) => g.id === 'wheels')!,
+];
+const otherTools = catalog.filter((g) => !['age', 'wheels'].includes(g.id)).flatMap((g) => g.items);
+const guides = posts.slice(0, 6);
+const year = new Date().getFullYear();
 ---
 <footer class="footer">
-  <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 lg:gap-8 text-left mb-6">
-      <div class="footer-col">
-        <h4>Tools</h4>
-        <ul>
-          {toolLinks.map(tool => (
-            <li><a href={tool.href}>{tool.name}</a></li>
-          ))}
+  <div class="zf-wrap">
+    <div class="zf-top">
+      <div class="zf-brand">
+        <a href="/" class="zf-logo">ZippyWidgets</a>
+        <p>Free, privacy-first browser tools. Everything runs on your device: no accounts, no uploads, no tracking of what you type.</p>
+        <ul class="zf-promises">
+          <li>✓ Free forever, no premium tier</li>
+          <li>✓ Built and tested by the <a href="/about/">ZippyWidgets team</a></li>
+          <li>✓ Questions or bugs? <a href="/contact/">Contact us</a></li>
         </ul>
       </div>
-      <div class="footer-col">
-        <h4>Games</h4>
-        <ul>
-          {gameLinks.map(link => (
-            <li><a href={link.href}>{link.label}</a></li>
-          ))}
-        </ul>
+
+      {cols.map((g) => (
+        <div class="zf-col">
+          <h2>{g.name}</h2>
+          <ul>{g.items.map((t) => <li><a href={t.href}>{t.name}</a></li>)}</ul>
+        </div>
+      ))}
+
+      <div class="zf-col">
+        <h2>More tools</h2>
+        <ul>{otherTools.map((t) => <li><a href={t.href}>{t.name}</a></li>)}</ul>
       </div>
-      <div class="footer-col">
-        <h4>Blog</h4>
+
+      <div class="zf-col">
+        <h2>Games</h2>
+        <ul>{gameLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+        <h2 class="zf-mt">Guides</h2>
         <ul>
-          <li><a href="/blog/">All posts</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Company</h4>
-        <ul>
-          <li><a href="/about/">About</a></li>
-          <li><a href="/contact/">Contact</a></li>
-          <li><a href="/privacy-policy/">Privacy Policy</a></li>
-          <li><a href="/disclaimer/">Disclaimer</a></li>
+          {guides.map((p) => <li><a href={postUrl(p.slug)}>{p.title.split(/ — | \(|: /)[0]}</a></li>)}
+          <li><a href="/blog/">All guides →</a></li>
         </ul>
       </div>
     </div>
-    <p class="footer-copy">© 2026 ZippyWidgets.online — Most tools run entirely in your browser. The only data sent elsewhere is clearly disclosed on each page (for example, Weather forecast requests and Speed Test measurements).</p>
+
+    <div class="zf-bottom">
+      <p>© {year} ZippyWidgets.online. Most tools run entirely in your browser; the few that need the internet (Weather, Speed Test) say so on the page.</p>
+      <nav aria-label="Legal">
+        <a href="/tool/">All tools</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+        <a href="/privacy-policy/">Privacy</a>
+        <a href="/disclaimer/">Disclaimer</a>
+      </nav>
+    </div>
   </div>
 </footer>
 
 <style>
-  .footer-col h4 {
-    font-size: .9rem;
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: .75rem;
-  }
-  .footer-col ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: .4rem;
-  }
-  .footer-col a {
-    color: var(--muted);
-    text-decoration: none;
-    font-size: .85rem;
-    line-height: 1.5;
-    word-break: break-word;
-    overflow-wrap: anywhere;
-  }
-  .footer-col a:hover { color: var(--accent); }
-  .footer-copy {
-    text-align: center;
-    color: var(--muted);
-    font-size: .85rem;
-    margin: 0;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border);
-  }
+  .zf-wrap { max-width: 1180px; margin: 0 auto; padding: 0 1.5rem; }
+  .zf-top { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 2rem; }
+  .zf-logo { font-size: 1.25rem; font-weight: 900; letter-spacing: -.02em; color: var(--text); }
+  .zf-brand p { color: var(--muted); font-size: .88rem; line-height: 1.65; margin-top: .6rem; max-width: 22rem; }
+  .zf-promises { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-direction: column; gap: .35rem; font-size: .83rem; color: var(--muted); }
+  .zf-promises a { color: var(--text); font-weight: 600; }
+  .zf-col h2 { font-size: .74rem; text-transform: uppercase; letter-spacing: .09em; font-weight: 800; color: var(--text); margin-bottom: .8rem; }
+  .zf-col .zf-mt { margin-top: 1.4rem; }
+  .zf-col ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .45rem; }
+  .zf-col a { color: var(--muted); font-size: .85rem; line-height: 1.4; }
+  .zf-col a:hover, .zf-bottom a:hover { color: var(--accent); }
+  .zf-bottom { margin-top: 2.5rem; padding-top: 1.4rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .zf-bottom p { color: var(--muted); font-size: .8rem; max-width: 40rem; line-height: 1.6; }
+  .zf-bottom nav { display: flex; gap: 1.1rem; flex-wrap: wrap; }
+  .zf-bottom a { color: var(--muted); font-size: .82rem; font-weight: 600; }
+  @media (max-width: 1000px) { .zf-top { grid-template-columns: repeat(2, 1fr); } .zf-brand { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .zf-top { grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; } }
 </style>

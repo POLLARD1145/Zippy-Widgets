@@ -1,0 +1,37 @@
+---
+import AgeToolPage from '@components/AgeToolPage.astro';
+
+const faqs = [
+  { q: 'How many weeks old is my baby?', a: "Enter your baby's date of birth and the calculator shows their age in completed weeks plus extra days (for example, 14 weeks and 3 days), as well as total months and days." },
+  { q: 'When should I stop counting a baby\'s age in weeks?', a: 'Most parents and health visitors switch from weeks to months at around 12 weeks (3 months), and from months to years after 24 months.' },
+  { q: 'How many weeks are in a year?', a: 'A year has 52 weeks and 1 day (52 weeks and 2 days in a leap year), so a 1-year-old is 52 weeks old.' },
+  { q: 'Is the date of birth saved?', a: 'No. The calculation happens in your browser and nothing is sent to a server.' },
+];
+---
+
+<AgeToolPage
+  slug="how-many-weeks-old-am-i"
+  title="How Many Weeks Old Am I? Age in Weeks Calculator (Baby & Adult)"
+  description="Calculate age in weeks and days from a date of birth. Perfect for tracking a baby's age in weeks and months. Free, instant, no sign-up."
+  name="Weeks Old Calculator"
+  h1="How Many Weeks Old Am I? Age in Weeks Calculator"
+  intro="Enter a date of birth to see the exact age in weeks and days. It's ideal for tracking a newborn's age, and fun for adults too."
+  icon="🍼"
+  focus="weeks"
+  faqs={faqs}
+>
+  <h2>Age in weeks, explained</h2>
+  <p>Babies change so quickly that age is usually counted in weeks for the first few months. The calculator shows completed weeks plus remaining days, plus total months, which is exactly what you'll be asked at check-ups.</p>
+  <h3>Baby age conversions</h3>
+  <table>
+    <thead><tr><th>Weeks</th><th>Roughly</th></tr></thead>
+    <tbody>
+      <tr><td>4 weeks</td><td>1 month</td></tr>
+      <tr><td>13 weeks</td><td>3 months</td></tr>
+      <tr><td>26 weeks</td><td>6 months</td></tr>
+      <tr><td>39 weeks</td><td>9 months</td></tr>
+      <tr><td>52 weeks</td><td>1 year</td></tr>
+    </tbody>
+  </table>
+  <p>For adults, the same tool shows your total days and your next day milestone. See the <a href="/tool/age-calculator/">days old calculator</a>.</p>
+</AgeToolPage>

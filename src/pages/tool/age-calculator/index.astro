@@ -1,231 +1,50 @@
 ---
-import Layout from '@layouts/Layout.astro';
-import Nav from '@components/Nav.astro';
-import Footer from '@components/Footer.astro';
-import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
+import AgeToolPage from '@components/AgeToolPage.astro';
 
-const title = 'Age Calculator — How Many Days Old Am I? Free Online';
-const description = 'Find out exactly how many days old you are. Calculate age in years, months, weeks, days and hours, plus days until your next birthday. Free, no sign-up.';
-const canonical = 'https://zippywidgets.online/tool/age-calculator/';
+const faqs = [
+  { q: 'How many days old am I?', a: 'Enter your date of birth and the calculator counts the calendar days from that date to today. It accounts for leap years and shows your total days lived alongside your age in years, months, weeks and hours. The result updates instantly as soon as you pick a date.' },
+  { q: 'When will I be 10,000 days old?', a: 'Most people turn 10,000 days old at about 27 years and 4 months. Enter your birthday above and the milestone list shows the exact date of your 10,000th day, plus your 5,000, 15,000, 20,000, 25,000 and 30,000-day milestones.' },
+  { q: 'How do leap years affect the result?', a: 'Leap years add February 29 every four years (except century years not divisible by 400). The calculator counts real calendar days, so leap days are included automatically. If you were born on February 29, your birthday is treated as March 1 in non-leap years.' },
+  { q: 'Can I share my result?', a: 'Yes. Tap "Share my result" to create an image of your days-old number and next milestone, ready for an Instagram story or WhatsApp status. Your date of birth is not printed on the image.' },
+  { q: 'Is my date of birth stored anywhere?', a: 'No. The calculation runs entirely in your browser. Your date of birth is never sent to a server or saved in a database.' },
+];
 ---
 
-<Layout title={title} description={description} canonical={canonical}>
-  <Fragment slot="head">
-    <BreadcrumbSchema items={[
-      { name: 'Home', item: 'https://zippywidgets.online/' },
-      { name: 'Tools', item: 'https://zippywidgets.online/tool/' },
-      { name: 'Age Calculator', item: 'https://zippywidgets.online/tool/age-calculator/' },
-    ]} />
-  </Fragment>
-  <Nav />
-
-  <script type="application/ld+json">
-    {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Age Calculator",
-    "url": "https://zippywidgets.online/tool/age-calculator/",
-    "description": "Find out exactly how many days old you are. Calculate age in years, months, weeks, days and hours, plus days until your next birthday. Free, no sign-up.",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "browserRequirements": "Requires JavaScript",
-    "featureList": "Age in years, months, weeks, days, hours, next birthday countdown, leap-year aware",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-  }
-  </script>
-  <script type="application/ld+json">
-    {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "How many days old am I?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Enter your date of birth and the calculator counts the calendar days from that date to today. It accounts for leap years and shows your total days lived alongside your age in years, months, weeks, and hours." }
-      },
-      {
-        "@type": "Question",
-        "name": "How is my exact age calculated?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Your age is calculated from your date of birth to today's date using your device's local clock. The calculation accounts for leap years, giving an accurate count of years, months, weeks, days, hours, and minutes lived." }
-      },
-      {
-        "@type": "Question",
-        "name": "How do leap years affect age calculations?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Leap years add an extra day (February 29) every 4 years, with exceptions for century years not divisible by 400. The age calculator accounts for these correctly. If you were born on February 29, your birthday is treated as March 1 in non-leap years for the day-count calculation." }
-      },
-      {
-        "@type": "Question",
-        "name": "Is my date of birth stored anywhere?",
-        "acceptedAnswer": { "@type": "Answer", "text": "No. Your date of birth is used only for the calculation in your browser. It is never sent to any server or stored in any database. The date is only held in memory for the duration of your visit." }
-      },
-      {
-        "@type": "Question",
-        "name": "How accurate is the 'hours lived' figure?",
-        "acceptedAnswer": { "@type": "Answer", "text": "The hours lived figure is calculated from midnight on your date of birth, not your exact birth time (which is typically unknown). It is therefore an approximation accurate to within 24 hours." }
-      }
-    ]
-  }
-  </script>
-<main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <a class="back-btn" href="/">← Back to all tools</a>
-
-    <div class="tool-header">
-      <span class="icon">🎂</span>
-      <div>
-        <h1>How Many Days Old Am I? Free Days Old Calculator</h1>
-        <p>Enter your date of birth to see exactly how many days old you are, plus your age in years, months, weeks and the days until your next birthday.</p>
-      </div>
-    </div>
-
-    <div class="card">
-      <label style="color:var(--muted);font-size:.88rem;">Your date of birth</label>
-      <input type="date" id="dobInput" style="max-width:280px;margin-top:.4rem;" />
-      <div class="btn-group mt-2">
-        <button class="btn btn-primary" onclick="calculateAge()">Calculate My Age</button>
-        <button class="btn btn-secondary" onclick="clearAge()">Clear</button>
-      </div>
-      <div class="age-result" id="ageResult"></div>
-      <div class="birthday-msg" id="birthdayMsg"></div>
-    </div>
-    <div class="ad-slot" id="adSlot">
-      <ins class="adsbygoogle"
-           style="display:block"
-           data-ad-client="ca-pub-6884221059402072"
-           data-ad-slot="auto"
-           data-ad-format="auto"
-           data-full-width-responsive="true"></ins>
-    </div>
-    <script>
-      (function(){
-        var slot = document.getElementById('adSlot');
-        var obs = new IntersectionObserver(function(entries){
-          if(entries[0].isIntersecting){
-            (adsbygoogle = window.adsbygoogle || []).push({});
-            obs.disconnect();
-          }
-        }, { rootMargin: '200px' });
-        obs.observe(slot);
-      })();
-    </script>
-
-    <section class="card" style="margin-top:1rem;">
-      <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem;">How to Find Out How Many Days Old You Are</h2>
-      <div style="display:flex;flex-direction:column;gap:1rem;color:var(--muted);line-height:1.75;font-size:.92rem;">
-        <p>Select your date of birth using the date picker above and click <strong>Calculate My Age</strong>. Your result appears instantly showing your exact age broken down into <strong>years</strong>, <strong>months</strong>, <strong>weeks</strong>, <strong>days</strong>, and even <strong>total hours</strong> lived. You'll also see a live countdown to your next birthday.</p>
-        <h3 style="font-size:.95rem;font-weight:700;color:var(--text);margin-top:.25rem;">What the Results Mean</h3>
-        <ul style="padding-left:1.2rem;display:flex;flex-direction:column;gap:.4rem;">
-          <li><strong>Years, months, days:</strong> Your precise age — useful for official forms that ask for exact age.</li>
-          <li><strong>Total weeks:</strong> Helpful for milestone tracking — for example, knowing a baby's age in weeks during the first year.</li>
-          <li><strong>Total days lived:</strong> A fun number for birthday posts and life milestone celebrations.</li>
-          <li><strong>Hours lived:</strong> Calculated from your birth date to the current moment for curiosity and social sharing.</li>
-          <li><strong>Days until next birthday:</strong> Great for planning ahead or sending to friends as a fun reminder.</li>
-        </ul>
-        <h3 style="font-size:.95rem;font-weight:700;color:var(--text);margin-top:.25rem;">Common Uses</h3>
-        <p><strong>Parents tracking infant milestones</strong> often need a baby's age in exact weeks and months, not just years. <strong>Adults celebrating milestone birthdays</strong> (30th, 40th, 50th) use the total days figure for birthday posts. <strong>HR professionals</strong> sometimes need to verify an applicant's age for roles with minimum age requirements. <strong>Students</strong> completing forms that require their exact age in months use this to calculate it quickly without mental arithmetic.</p>
-        <h3 style="font-size:.95rem;font-weight:700;color:var(--text);margin-top:.25rem;">How Age is Calculated</h3>
-        <p>Age is calculated from your date of birth to today's date on your device (no server is involved). The calculation accounts for leap years so the result is accurate to the day. The "hours lived" figure is approximate as it is calculated from midnight on your birth date rather than your exact birth time, which is typically unknown. The result updates correctly when you change the date — try entering different dates to compare ages.</p>
-        <h3 style="font-size:.95rem;font-weight:700;color:var(--text);margin-top:.25rem;">Privacy</h3>
-        <p>Your date of birth is used only for the calculation in your browser. It is never sent to any server or stored in any database. The date you enter is only held in memory for the duration of your visit and cleared when you press Clear or close the tab.</p>
-      </div>
-    </section>
-
-    <section class="card" style="margin-top:1rem;">
-      <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem;">Related Tools & Guides</h2>
-      <p style="color:var(--muted);line-height:1.75;font-size:.92rem;">
-        Explore more free tools in our <a href="/blog/" style="color:var(--accent);">blog</a> or try the <a href="/tool/word-counter/" style="color:var(--accent);">Word Counter</a> for essays and forms.
-      </p>
-    </section>
-  </main>
-
-  <Footer />
-
-
-  <script is:inline>
-    'use strict';
-    
-        document.getElementById('dobInput').max = new Date().toISOString().split('T')[0];
-    
-        function calculateAge() {
-          const val = document.getElementById('dobInput').value;
-          if (!val) { alert('Please select your date of birth.'); return; }
-    
-          const dob = new Date(val);
-          const now = new Date();
-          if (dob > now) { alert('Date of birth cannot be in the future!'); return; }
-    
-          let years  = now.getFullYear() - dob.getFullYear();
-          let months = now.getMonth()    - dob.getMonth();
-          let days   = now.getDate()     - dob.getDate();
-    
-          if (days < 0) {
-            months--;
-            days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-          }
-          if (months < 0) { years--; months += 12; }
-    
-          const totalDays  = Math.floor((now - dob) / 864e5);
-          const totalWeeks = Math.floor(totalDays / 7);
-          const totalHours = Math.floor((now - dob) / 36e5);
-          const nextBday   = new Date(now.getFullYear(), dob.getMonth(), dob.getDate());
-          if (nextBday < now) nextBday.setFullYear(nextBday.getFullYear() + 1);
-          const daysUntil  = Math.ceil((nextBday - now) / 864e5);
-          const isBirthday = dob.getMonth() === now.getMonth() && dob.getDate() === now.getDate();
-    
-          const rows = [
-            { lbl: 'Age',              val: `${years} years, ${months} months, ${days} days` },
-            { lbl: 'Total Days Lived', val: totalDays.toLocaleString() + ' days' },
-            { lbl: 'Total Weeks',      val: totalWeeks.toLocaleString() + ' weeks' },
-            { lbl: 'Total Hours',      val: totalHours.toLocaleString() + ' hours' },
-            { lbl: 'Next Birthday In', val: isBirthday ? '🎉 Today!' : daysUntil + ' days' },
-          ];
-    
-          const result = document.getElementById('ageResult');
-          result.replaceChildren(...rows.map((row) => {
-            const item = document.createElement('div');
-            item.className = 'age-row';
-            const label = document.createElement('span');
-            label.className = 'age-lbl';
-            label.textContent = row.lbl;
-            const value = document.createElement('span');
-            value.className = 'age-val';
-            value.textContent = row.val;
-            item.append(label, value);
-            return item;
-          }));
-    
-          document.getElementById('birthdayMsg').textContent = isBirthday ? '🎂 Happy Birthday! 🎉' : '';
-          updateHash();
-        }
-
-        function updateHash() {
-          const val = document.getElementById('dobInput').value;
-          if (!val) {
-            history.replaceState(null, '', location.pathname + location.search);
-            return;
-          }
-          const params = new URLSearchParams();
-          params.set('dob', val);
-          history.replaceState(null, '', '#' + params.toString());
-        }
-
-        function applyStateFromHash() {
-          if (!location.hash || location.hash.length < 2) return;
-          const params = new URLSearchParams(location.hash.slice(1));
-          const dob = params.get('dob');
-          if (dob) {
-            const input = document.getElementById('dobInput');
-            input.value = dob;
-          }
-        }
-
-        function clearAge() {
-          document.getElementById('dobInput').value = '';
-          document.getElementById('ageResult').replaceChildren();
-          document.getElementById('birthdayMsg').textContent = '';
-          updateHash();
-        }
-
-        applyStateFromHash();
-        if (document.getElementById('dobInput').value) calculateAge();
-  </script>
-</Layout>
+<AgeToolPage
+  slug="age-calculator"
+  title="How Many Days Old Am I? Age in Days Calculator (Free)"
+  description="Find out exactly how many days old you are, the date of your 10,000-day birthday, and your age in weeks, months and hours. Instant, free, no sign-up."
+  name="Age Calculator"
+  h1="How Many Days Old Am I? Free Days Old Calculator"
+  intro="Pick your date of birth to instantly see how many days old you are, when you hit your next day milestone, and your exact age in years, months and weeks."
+  focus="days"
+  faqs={faqs}
+>
+  <h2>How to find out how many days old you are</h2>
+  <p>Choose your date of birth in the box above. There's no button to press: your age in days appears straight away, along with your exact age in years, months and days, your total weeks and hours, and a countdown to your next birthday.</p>
+  <h3>Day milestones worth celebrating</h3>
+  <p>Round-number "day birthdays" have become a popular reason to celebrate. Here's roughly when each one arrives:</p>
+  <table>
+    <thead><tr><th>Milestone</th><th>Approximate age</th></tr></thead>
+    <tbody>
+      <tr><td>1,000 days</td><td>2 years, 9 months</td></tr>
+      <tr><td>5,000 days</td><td>13 years, 8 months</td></tr>
+      <tr><td><a href="/tool/10000-days-old-calculator/">10,000 days</a></td><td>27 years, 4 months</td></tr>
+      <tr><td>15,000 days</td><td>41 years, 1 month</td></tr>
+      <tr><td>20,000 days</td><td>54 years, 9 months</td></tr>
+      <tr><td>25,000 days</td><td>68 years, 5 months</td></tr>
+      <tr><td>30,000 days</td><td>82 years, 2 months</td></tr>
+    </tbody>
+  </table>
+  <p>Enter your birthday above to get the exact date of each one.</p>
+  <h3>What the results mean</h3>
+  <ul>
+    <li><strong>Years, months, days:</strong> your precise age, useful for forms that ask for exact age.</li>
+    <li><strong>Total days lived:</strong> the fun number for birthday posts and milestone celebrations.</li>
+    <li><strong>Total weeks and months:</strong> handy for tracking a baby's age. See the <a href="/tool/how-many-weeks-old-am-i/">weeks old calculator</a>.</li>
+    <li><strong>1 billion seconds old:</strong> the date you pass a billion seconds, at about 31 years and 8 months. Watch it tick on the <a href="/tool/how-many-seconds-old-am-i/">seconds old calculator</a>.</li>
+    <li><strong>Half birthday:</strong> six months after your birthday. Try the <a href="/tool/half-birthday-calculator/">half birthday calculator</a>.</li>
+  </ul>
+  <h3>How the calculation works</h3>
+  <p>Your age is worked out on your own device, from your date of birth to today's date in your local time zone. Real calendar days are counted, so leap years are handled correctly. The hours figure counts from midnight on your birth date, because most people don't know their exact birth time.</p>
+</AgeToolPage>

@@ -25,11 +25,17 @@ const legacyGameSlugs = [
   'word-scramble',
 ];
 
+/** Final destinations for legacy slugs that were renamed after the /tool/ move. */
+const finalToolPath = {
+  'picker-wheel': '/tool/random-name-picker-wheel/',
+};
+
 /** @type {Record<string, { status: 301; destination: string }>} */
 const redirects = Object.fromEntries([
+  // Legacy slugs whose /tool/ URL later moved again point straight at the final page (no chains).
   ...legacyToolSlugs.map((slug) => [
     `/${slug}/`,
-    { status: 301, destination: `/tool/${slug}/` },
+    { status: 301, destination: finalToolPath[slug] ?? `/tool/${slug}/` },
   ]),
   ['/games/', { status: 301, destination: '/game/' }],
   ...legacyGameSlugs.map((slug) => [

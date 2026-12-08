@@ -6,8 +6,8 @@ import AuthorBio from '@components/AuthorBio.astro';
 import LastUpdated from '@components/LastUpdated.astro';
 import { getAuthor } from '@data/authors.ts';
 
-const title = 'How to Change Your Instagram Bio Font — Copy & Paste Guide | ZippyWidgets';
-const description = 'Learn how to change your Instagram bio font with copy-and-paste Unicode text. Choose bold, cursive, aesthetic, tiny caps or glitch styles, then paste them into your bio.';
+const title = 'How to Change Your Instagram Bio Font (Copy & Paste)';
+const description = 'Change your Instagram bio font with copy-and-paste Unicode text: bold, cursive, aesthetic and tiny caps styles that work in any bio.';
 const canonical = 'https://zippywidgets.online/blog/unicode-fonts-for-instagram-bio/';
 const author = getAuthor('zippywidgets-team')!;
 ---
@@ -15,20 +15,7 @@ const author = getAuthor('zippywidgets-team')!;
 <Layout title={title} description={description} canonical={canonical}>
   <Nav />
 
-  <script type="application/ld+json">
-    {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "Fancy Fonts for Instagram Bio — Copy & Paste Unicode Styles (Bold, Cursive, Aesthetic)",
-    "description": "Change your Instagram bio font without any app. Copy bold, cursive, aesthetic and glitch text styles and paste directly into Instagram, TikTok, Discord and Twitter. Free and instant.",
-    "url": "https://zippywidgets.online/blog/unicode-fonts-for-instagram-bio/",
-    "publisher": { "@type": "Organization", "name": "ZippyWidgets", "url": "https://zippywidgets.online/" },
-    "author": { "@type": "Person", "@id": "https://zippywidgets.online/about/#zippywidgets-team" },
-    "datePublished": "2026-07-10",
-    "dateModified": "2026-07-10",
-    "keywords": ["instagram bio fonts", "fancy fonts copy paste", "aesthetic fonts", "cursive text instagram", "bold text copy paste", "unicode fonts", "tiktok bio fonts", "discord fancy text", "font generator", "cool text generator"]
-  }
-  </script>
+  <script type="application/ld+json" set:html={JSON.stringify({"@context": "https://schema.org", "@type": "Article", "headline": "Fancy Fonts for Instagram Bio — Copy & Paste Unicode Styles (Bold, Cursive, Aesthetic)", "description": "Change your Instagram bio font without any app. Copy bold, cursive, aesthetic and glitch text styles and paste directly into Instagram, TikTok, Discord and Twitter. Free and instant.", "url": "https://zippywidgets.online/blog/unicode-fonts-for-instagram-bio/", "publisher": {"@type": "Organization", "name": "ZippyWidgets", "url": "https://zippywidgets.online/"}, "author": {"@type": "Person", "@id": "https://zippywidgets.online/about/#zippywidgets-team"}, "datePublished": "2026-07-10", "dateModified": "2026-07-10", "keywords": ["instagram bio fonts", "fancy fonts copy paste", "aesthetic fonts", "cursive text instagram", "bold text copy paste", "unicode fonts", "tiktok bio fonts", "discord fancy text", "font generator", "cool text generator"]})} />
 <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
     <a class="back-btn" href="/blog/">← Back to Blog</a>
 

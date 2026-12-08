@@ -7,6 +7,7 @@ import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
 const title = 'JSON Formatter & Validator — Pretty Print, Minify, Convert to CSV';
 const description = 'Free online JSON formatter, validator, and CSV converter. Pretty-print, minify, validate, and convert JSON to CSV or CSV to JSON — all in your browser.';
 const canonical = 'https://zippywidgets.online/tool/json-formatter/';
+import ToolHero from '@components/ToolHero.astro';
 ---
 
 <Layout title={title} description={description} canonical={canonical}>
@@ -57,15 +58,7 @@ const canonical = 'https://zippywidgets.online/tool/json-formatter/';
   }
   </script>
 <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <a class="back-btn" href="/">← Back to all tools</a>
-
-    <div class="tool-header">
-      <span class="icon">{ }</span>
-      <div>
-        <h1>JSON Formatter & Validator — Pretty Print, Minify, Convert to CSV</h1>
-        <p>Format, validate, minify and convert JSON data instantly. Paste your JSON or CSV below and transform it in your browser — no server, no sign-up.</p>
-      </div>
-    </div>
+    <ToolHero name={`JSON Formatter`} icon={`{ }`} h1={`JSON Formatter & Validator — Pretty Print, Minify, Convert to CSV`} intro={`Format, validate, minify and convert JSON data instantly. Paste your JSON or CSV below and transform it in your browser — no server, no sign-up.`} />
 
     <div class="card">
       <div class="editor-wrap">

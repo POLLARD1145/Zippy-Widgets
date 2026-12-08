@@ -1,0 +1,39 @@
+---
+import AgeToolPage from '@components/AgeToolPage.astro';
+
+const faqs = [
+  { q: 'How many seconds old am I?', a: 'Enter your date of birth and the counter shows your age in seconds, updating live every second. It counts from midnight on your birth date, so it is accurate to within a day unless you know your birth time.' },
+  { q: 'When will I be 1 billion seconds old?', a: 'One billion seconds is about 31 years, 8 months and 9 days (11,574 days). The calculator shows the exact date you reach it.' },
+  { q: 'How many seconds are in a year?', a: 'A normal 365-day year has 31,536,000 seconds, and a 366-day leap year has 31,622,400 seconds.' },
+  { q: 'Is my date of birth saved?', a: 'No. The count runs in your browser and nothing is sent to a server.' },
+];
+---
+
+<AgeToolPage
+  slug="how-many-seconds-old-am-i"
+  title="How Many Seconds Old Am I? Live Seconds Counter"
+  description="See your age in seconds counting up live, and find the date you turn 1 billion seconds old. Free, instant, no sign-up."
+  name="Seconds Old Calculator"
+  h1="How Many Seconds Old Am I?"
+  intro="Enter your date of birth and watch your age in seconds tick up live, plus the exact date you become a billion seconds old."
+  icon="⏱️"
+  focus="seconds"
+  faqs={faqs}
+>
+  <h2>Your age in seconds</h2>
+  <p>A day has 86,400 seconds, so the numbers get big fast. By your 10th birthday you're already past 315 million seconds. The live counter above updates every second, counting from midnight on the day you were born.</p>
+  <h3>The billion-second birthday</h3>
+  <p>One billion seconds arrives at roughly 31 years, 8 months and 9 days, a milestone some people celebrate as their "gigasecond" birthday. The results list shows your exact date.</p>
+  <h3>Quick reference</h3>
+  <table>
+    <thead><tr><th>Age</th><th>Approx. seconds</th></tr></thead>
+    <tbody>
+      <tr><td>1 year</td><td>31.5 million</td></tr>
+      <tr><td>18 years</td><td>568 million</td></tr>
+      <tr><td>25 years</td><td>789 million</td></tr>
+      <tr><td>31.7 years</td><td>1 billion</td></tr>
+      <tr><td>50 years</td><td>1.58 billion</td></tr>
+    </tbody>
+  </table>
+  <p>Prefer days? Try the <a href="/tool/age-calculator/">days old calculator</a>.</p>
+</AgeToolPage>

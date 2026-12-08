@@ -1,0 +1,26 @@
+---
+/** "Read the guide" card linking a tool page to its in-depth blog guide(s). */
+import { posts, postUrl } from '@data/posts.ts';
+export interface Props { slugs: string[] }
+const { slugs } = Astro.props;
+const items = slugs.map((s) => posts.find((p) => p.slug === s)).filter(Boolean) as typeof posts;
+---
+{items.length > 0 && (
+  <section class="card related-guide" aria-label="Related guides">
+    <span class="related-guide-kicker">📖 From the blog</span>
+    {items.map((p) => (
+      <a href={postUrl(p.slug)} class="related-guide-link">
+        <strong>{p.title}</strong>
+        <span>{p.description}</span>
+      </a>
+    ))}
+  </section>
+)}
+<style>
+  .related-guide { margin-top: 1rem; display: flex; flex-direction: column; gap: .6rem; }
+  .related-guide-kicker { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .related-guide-link { display: flex; flex-direction: column; gap: .2rem; padding: .8rem 1rem; border-radius: 12px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); }
+  .related-guide-link:hover { border-color: var(--accent); }
+  .related-guide-link strong { font-size: .95rem; }
+  .related-guide-link span { font-size: .85rem; color: var(--muted); line-height: 1.5; }
+</style>

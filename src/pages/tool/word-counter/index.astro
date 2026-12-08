@@ -11,6 +11,7 @@ const title = 'Word Counter — Essay, Tweet & Character Limit Checker';
 const description = 'Free online word counter and character counter. Check essay word count, tweet and social media limits in real time. No sign-up needed.';
 const canonical = 'https://zippywidgets.online/tool/word-counter/';
 const updated = '2026-07-17';
+import ToolHero from '@components/ToolHero.astro';
 ---
 
 <Layout title={title} description={description} canonical={canonical}>
@@ -79,15 +80,7 @@ const updated = '2026-07-17';
   }
   </script>
 <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <a class="back-btn" href="/">← Back to all tools</a>
-
-    <div class="tool-header">
-      <span class="icon">📝</span>
-      <div>
-        <h1>Word Counter — Essay Word Count &amp; Character Limit Checker</h1>
-        <p>Count words, characters, sentences and paragraphs. Instantly check tweet character limits, essay word counts, and platform limits for Instagram, LinkedIn, TikTok &amp; SMS.</p>
-      </div>
-    </div>
+    <ToolHero updated={updated} name={`Word Counter`} icon={`📝`} h1={`Word Counter — Essay Word Count &amp; Character Limit Checker`} intro={`Count words, characters, sentences and paragraphs. Instantly check tweet character limits, essay word counts, and platform limits for Instagram, LinkedIn, TikTok &amp; SMS.`} />
 
     <AiAnswer
       tool="Word Counter"

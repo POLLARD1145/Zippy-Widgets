@@ -6,8 +6,8 @@ import AuthorBio from '@components/AuthorBio.astro';
 import LastUpdated from '@components/LastUpdated.astro';
 import { getAuthor } from '@data/authors.ts';
 
-const title = 'How to Make a Free WiFi QR Code — Share Your Password Without Typing | ZippyWidgets';
-const description = 'Create a WiFi QR code in 60 seconds — guests scan and connect automatically, no password typing. Free generator, works on iPhone & Android. Perfect for homes, cafés, Airbnbs & offices.';
+const title = 'How to Make a Wi-Fi QR Code (Free, No Password Typing)';
+const description = 'Create a Wi-Fi QR code in 60 seconds so guests scan and connect without typing a password. Free, works on iPhone and Android.';
 const canonical = 'https://zippywidgets.online/blog/how-to-make-qr-code-for-wifi/';
 const author = getAuthor('zippywidgets-team')!;
 ---
@@ -15,20 +15,7 @@ const author = getAuthor('zippywidgets-team')!;
 <Layout title={title} description={description} canonical={canonical}>
   <Nav />
 
-  <script type="application/ld+json">
-    {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "How to Make a Free WiFi QR Code — Share Your Password Without Typing",
-    "description": "Create a WiFi QR code in 60 seconds. Guests scan and connect automatically on iPhone & Android. Free generator, no app needed. Perfect for homes, cafés, Airbnbs and offices.",
-    "url": "https://zippywidgets.online/blog/how-to-make-qr-code-for-wifi/",
-    "publisher": { "@type": "Organization", "name": "ZippyWidgets", "url": "https://zippywidgets.online/" },
-    "author": { "@type": "Person", "@id": "https://zippywidgets.online/about/#zippywidgets-team" },
-    "datePublished": "2026-07-10",
-    "dateModified": "2026-07-10",
-    "keywords": ["WiFi QR code", "QR code generator", "share wifi password", "guest wifi", "Airbnb wifi", "cafe wifi", "free QR code", "scan to connect wifi"]
-  }
-  </script>
+  <script type="application/ld+json" set:html={JSON.stringify({"@context": "https://schema.org", "@type": "Article", "headline": "How to Make a Free WiFi QR Code — Share Your Password Without Typing", "description": "Create a WiFi QR code in 60 seconds. Guests scan and connect automatically on iPhone & Android. Free generator, no app needed. Perfect for homes, cafés, Airbnbs and offices.", "url": "https://zippywidgets.online/blog/how-to-make-qr-code-for-wifi/", "publisher": {"@type": "Organization", "name": "ZippyWidgets", "url": "https://zippywidgets.online/"}, "author": {"@type": "Person", "@id": "https://zippywidgets.online/about/#zippywidgets-team"}, "datePublished": "2026-07-10", "dateModified": "2026-07-10", "keywords": ["WiFi QR code", "QR code generator", "share wifi password", "guest wifi", "Airbnb wifi", "cafe wifi", "free QR code", "scan to connect wifi"]})} />
 <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
     <a class="back-btn" href="/blog/">← Back to Blog</a>
 

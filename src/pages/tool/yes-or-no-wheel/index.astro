@@ -1,0 +1,31 @@
+---
+import WheelToolPage from '@components/WheelToolPage.astro';
+
+const faqs = [
+  { q: 'Is the yes or no wheel 50/50?', a: 'Yes. With one "Yes" and one "No", each answer has exactly a 50% chance, chosen by a cryptographic random number generator.' },
+  { q: 'Can I add "Maybe"?', a: 'Yes. Edit the list to add Maybe, Ask again, or anything else. Each entry gets an equal share of the wheel.' },
+  { q: 'Can I make "Yes" more likely?', a: 'Add "Yes" more than once. For example, two Yes and one No gives Yes a 2-in-3 chance.' },
+];
+---
+
+<WheelToolPage
+  slug="yes-or-no-wheel"
+  title="Yes or No Wheel: Spin for a Random Yes or No Answer"
+  description="Can't decide? Spin the yes or no wheel for an instant, fair 50/50 answer. Add Maybe or weight the odds. Free, no sign-up."
+  name="Yes or No Wheel"
+  h1="Yes or No Wheel"
+  intro="Ask your question, spin the wheel, and get a random yes or no in seconds. It's a fair 50/50 every time."
+  icon="✅"
+  entries={['Yes', 'No']}
+  faqs={faqs}
+>
+  <h2>When to use a yes or no wheel</h2>
+  <p>Stuck on a small decision? Should you order takeaway, text them back, or go to the gym today? Let the wheel decide. It's also a fun party game: one person asks a question and the wheel answers.</p>
+  <h3>Make it your own</h3>
+  <ul>
+    <li><strong>Yes / No / Maybe:</strong> add "Maybe" for a three-way wheel.</li>
+    <li><strong>Magic 8-ball style:</strong> add answers like "Definitely", "Ask again later" and "No way".</li>
+    <li><strong>Weighted:</strong> add "Yes" twice to make it more likely.</li>
+  </ul>
+  <p>Need more than two options? Use the <a href="/tool/random-name-picker-wheel/">random picker wheel</a>.</p>
+</WheelToolPage>

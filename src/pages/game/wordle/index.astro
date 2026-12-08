@@ -4,8 +4,8 @@ import Nav from '@components/Nav.astro';
 import Footer from '@components/Footer.astro';
 import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
 
-const title = 'Daily Wordle — Free Word Guessing Game Online (No Login) | ZippyWidgets';
-const description = 'Guess the hidden 5-letter word in 6 tries. Free daily Wordle-style game — no login required. Same word worldwide every day. Green, yellow and grey clues guide your guesses!';
+const title = 'Daily Word Guess: Free 5-Letter Word Game (No Login)';
+const description = 'Guess the hidden 5-letter word in 6 tries. Green, yellow and grey clues guide you. A new word every day, free, no login required.';
 const canonical = 'https://zippywidgets.online/game/wordle/';
 ---
 
@@ -14,21 +14,21 @@ const canonical = 'https://zippywidgets.online/game/wordle/';
     <BreadcrumbSchema items={[
       { name: 'Home', item: 'https://zippywidgets.online/' },
       { name: 'Games', item: 'https://zippywidgets.online/game/' },
-      { name: 'Daily Wordle', item: 'https://zippywidgets.online/game/wordle/' },
+      { name: 'Daily Word Guess', item: 'https://zippywidgets.online/game/wordle/' },
     ]} />
     <meta name="keywords" content="wordle game, free wordle, daily wordle, word guessing game, wordle online, 5 letter word game, wordle no login, wordle today" />
-    <meta property="og:title" content="Daily Wordle — Free Word Guessing Game (No Login)" />
+    <meta property="og:title" content="Daily Word Guess: Free 5-Letter Word Game (No Login)" />
     <meta property="og:description" content="Guess the 5-letter word in 6 tries. Free daily wordle-style game — no signup. Same word worldwide every day." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://zippywidgets.online/ZippyWidgets Logo.png" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Daily Wordle — Free Word Guessing Game No Login" />
+    <meta name="twitter:title" content="Daily Word Guess: Free 5-Letter Word Game" />
     <meta name="twitter:description" content="Free wordle-style game — guess the 5-letter word in 6 tries. No signup. Same puzzle worldwide." />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "VideoGame",
-        "name": "Daily Wordle",
+        "name": "Daily Word Guess",
         "description": "A free daily word guessing game. Players have 6 attempts to guess a hidden 5-letter word using colour-coded clues. Same puzzle worldwide every day.",
         "url": "https://zippywidgets.online/game/wordle/",
         "applicationCategory": "Game",
@@ -56,7 +56,7 @@ const canonical = 'https://zippywidgets.online/game/wordle/';
 
     <!-- Header -->
     <div class="game-header">
-      <h1 class="game-title">Daily <span>Wordle</span></h1>
+      <h1 class="game-title">Daily <span>Word Guess</span></h1>
       <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;justify-content:center;">
         <div class="seed-badge">🌐 Puzzle <b id="seed-display">—</b></div>
         <span class="mode-label" id="mode-label">📅 Daily puzzle</span>
@@ -109,7 +109,7 @@ const canonical = 'https://zippywidgets.online/game/wordle/';
   <!-- SEO section -->
   <div class="game-page seo-section" style="padding-top:0;">
     <div class="seo-card">
-      <h2>How to Play Daily Wordle</h2>
+      <h2>How to Play Daily Word Guess</h2>
       <p>Guess the hidden <strong style="color:var(--text);">5-letter word</strong> in 6 attempts. Type a word and press Enter. After each guess the tiles change colour to show how close you are.</p>
       <h3>Colour Clues</h3>
       <ul style="padding-left:1.1rem;display:flex;flex-direction:column;gap:.3rem;">
@@ -596,7 +596,7 @@ const RESULT_EMOJIS = ['🏆','🌟','🎯','👍','😅','😬'];
 function buildShareText(won) {
   const d = new Date();
   const ds = `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
-  const label = isBonus ? `ZippyWidgets Bonus Wordle (round ${bonusRound})` : `ZippyWidgets Daily Wordle ${ds}`;
+  const label = isBonus ? `ZippyWidgets Bonus Word Guess (round ${bonusRound})` : `ZippyWidgets Daily Word Guess ${ds}`;
   let grid = label + '\n';
   grid += (won ? `${guesses.length}/${MAX_ATTEMPTS}` : `X/${MAX_ATTEMPTS}`) + '\n\n';
   guesses.forEach(g => {

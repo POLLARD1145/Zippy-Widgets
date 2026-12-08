@@ -23,7 +23,7 @@ function isToolsActive() {
 
 const gameItems = [
   { icon: '🎮', name: 'Games Hub', desc: 'Browse all free browser games.', url: '/game/', tags: 'games hub' },
-  { icon: '🔡', name: 'Daily Wordle', desc: 'Guess the hidden 5-letter word in 6 tries.', url: '/game/wordle/', tags: 'wordle word guess daily puzzle 5 letter' },
+  { icon: '🔡', name: 'Daily Word Guess', desc: 'Guess the hidden 5-letter word in 6 tries.', url: '/game/wordle/', tags: 'wordle word guess daily puzzle 5 letter' },
   { icon: '⚔️', name: 'AetherForge', desc: 'Daily roguelike deckbuilder card game.', url: '/game/aetherforge/', tags: 'aetherforge card game roguelike deckbuilder daily' },
   { icon: '🧩', name: 'Daily Word Scramble', desc: 'Unscramble the daily word puzzle.', url: '/game/word-scramble/', tags: 'word scramble puzzle daily' },
   { icon: '🌍', name: 'Emoji Geography', desc: 'Guess countries from flag emojis.', url: '/game/emoji-geography/', tags: 'emoji geography flags quiz country' },
@@ -74,7 +74,7 @@ const isGamePage = pathname.startsWith('/game/') && pathname !== '/game/';
   </a>
   <div class="nav-search" id="navSearch">
     <span class="nav-search-icon" aria-hidden="true">🔍</span>
-    <input class="nav-search-input" id="navSearchInput" type="search" placeholder="Search tools & games…" autocomplete="off" aria-label="Search tools and games" aria-controls="searchResults" aria-expanded="false" />
+    <input class="nav-search-input" id="navSearchInput" type="search" placeholder="Search tools, games & guides…" autocomplete="off" aria-label="Search tools and games" aria-controls="searchResults" aria-expanded="false" />
     <button class="nav-search-btn" id="navSearchBtn" aria-label="Open search" aria-expanded="false">🔍</button>
     <div class="search-results" id="searchResults" role="listbox" aria-label="Search results"></div>
   </div>
@@ -105,54 +105,67 @@ const isGamePage = pathname.startsWith('/game/') && pathname !== '/game/';
 
 <style>
   .nav-dropdown { position: relative; }
-  .nav-dropdown .nav-pill { background: none; border: 1px solid var(--border); cursor: pointer; }
   .dropdown-menu {
     display: none;
     position: absolute;
-    top: calc(100% + .5rem);
+    top: calc(100% + .6rem);
     left: 0;
-    min-width: 220px;
+    width: min(560px, 90vw);
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: 16px;
     padding: .5rem;
-    flex-direction: column;
-    gap: .2rem;
-    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    grid-template-columns: 1fr 1fr;
+    gap: .15rem;
+    box-shadow: var(--shadow-lg);
     z-index: 200;
   }
+  /* invisible bridge so the menu doesn't close while the pointer crosses the gap */
+  .dropdown-menu::before { content: ''; position: absolute; left: 0; right: 0; top: -.7rem; height: .7rem; }
   .dropdown-menu a {
     display: flex;
     align-items: center;
-    gap: .6rem;
-    padding: .55rem .75rem;
-    border-radius: 8px;
+    gap: .65rem;
+    padding: .55rem .65rem;
+    border-radius: 10px;
     color: var(--text);
     text-decoration: none;
-    font-size: .85rem;
+    font-size: .86rem;
+    font-weight: 500;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .dropdown-menu a:hover, .dropdown-menu a.active { background: var(--surface2); color: var(--accent); }
-  .dropdown-menu a .icon { font-size: 1.1rem; }
+  .dropdown-menu a:hover, .dropdown-menu a.active { background: var(--surface2); }
+  .dropdown-menu a.active { color: var(--accent-text); }
+  .dropdown-menu a .icon {
+    font-size: 1rem;
+    width: 30px; height: 30px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface2);
+    border-radius: 8px;
+  }
+  .dropdown-menu a:hover .icon { background: var(--surface); }
   .nav-dropdown:hover .dropdown-menu,
-  .nav-dropdown.open .dropdown-menu { display: flex; }
-  .nav-dropdown:hover .nav-pill,
-  .nav-dropdown.open .nav-pill,
-  .nav-dropdown .nav-pill.active,
-  .nav-pill:hover,
-  .nav-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .nav-dropdown.open .dropdown-menu { display: grid; }
+  .nav-dropdown:hover > .nav-pill,
+  .nav-dropdown.open > .nav-pill { color: var(--text); background: var(--surface2); }
+  .nav-dropdown > .nav-pill.active { color: var(--accent-text); background: var(--accent-soft); }
 
-  @media (max-width: 640px) {
+  @media (max-width: 860px) {
     .dropdown-menu {
       position: static;
       display: none;
+      width: auto;
+      grid-template-columns: 1fr;
       box-shadow: none;
       border: none;
       background: transparent;
-      padding-left: 1rem;
-      min-width: auto;
+      padding: .25rem 0 .5rem .5rem;
     }
-    .nav-dropdown.open .dropdown-menu { display: flex; }
+    .dropdown-menu::before { display: none; }
+    .nav-dropdown:hover .dropdown-menu { display: none; }
+    .nav-dropdown.open .dropdown-menu { display: grid; }
   }
 </style>
 
@@ -247,7 +260,10 @@ const isGamePage = pathname.startsWith('/game/') && pathname !== '/game/';
     ).slice(0, 6);
 
     if (!hits.length) {
-      resultsBox.innerHTML = '<div class="search-empty">No results for "' + q + '"</div>';
+      const empty = document.createElement('div');
+      empty.className = 'search-empty';
+      empty.textContent = 'No results for "' + q + '"';
+      resultsBox.appendChild(empty);
     } else {
       hits.forEach((item) => {
         const a = document.createElement('a');

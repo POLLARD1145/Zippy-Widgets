@@ -7,6 +7,7 @@ import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
 const title = 'Local Weather 7-Day Forecast — Any City, No Sign-up';
 const description = 'Check today\'s weather, hourly conditions and a 7-day forecast for any city. Temperature, rain, wind, humidity and UV. Instant, no sign-up.';
 const canonical = 'https://zippywidgets.online/tool/local-weather-7-day-forecast/';
+import ToolHero from '@components/ToolHero.astro';
 ---
 
 <Layout title={title} description={description} canonical={canonical}>
@@ -92,15 +93,7 @@ const canonical = 'https://zippywidgets.online/tool/local-weather-7-day-forecast
   <Nav />
 
   <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <a class="back-btn" href="/">← Back to all tools</a>
-
-    <div class="tool-header">
-      <span class="icon">🌤️</span>
-      <div>
-        <h1>Weather Today &amp; Tomorrow — Free 7-Day Forecast</h1>
-        <p>Instant weather for any city worldwide. Check <strong>today's weather</strong>, <strong>tomorrow's forecast</strong> and the full week — temperature, rain chance, wind, humidity &amp; UV index. No sign-up, no app.</p>
-      </div>
-    </div>
+    <ToolHero name={`Local Weather 7-Day Forecast`} icon={`🌤️`} h1={`Weather Today &amp; Tomorrow — Free 7-Day Forecast`} intro={`Instant weather for any city worldwide. Check <strong>today's weather</strong>, <strong>tomorrow's forecast</strong> and the full week — temperature, rain chance, wind, humidity &amp; UV index. No sign-up, no app.`} />
 
     <!-- Search bar -->
     <div class="card" style="margin-bottom:1rem;">

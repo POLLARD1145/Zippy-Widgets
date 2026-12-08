@@ -1,0 +1,31 @@
+---
+import WheelToolPage from '@components/WheelToolPage.astro';
+
+const faqs = [
+  { q: 'How do I pick a random letter?', a: 'Press Spin and the wheel lands on a random letter from A to Z. Use the Vowels or Consonants buttons to limit the choices.' },
+  { q: 'Why is there a consonants option without Q, X and Z?', a: 'Those letters are very hard for word games like Scattergories, so many players leave them out. You can add them back by editing the list.' },
+  { q: 'Can I avoid repeating letters?', a: 'Yes. Tick "Remove winner after each spin" and each letter is used only once per game.' },
+];
+---
+
+<WheelToolPage
+  slug="random-letter-wheel"
+  title="Random Letter Wheel: Spin a Letter A–Z (Scattergories Generator)"
+  description="Spin a random letter from A to Z for Scattergories, word games and classroom phonics. Vowel and consonant modes, no repeats option. Free."
+  name="Random Letter Wheel"
+  h1="Random Letter Wheel"
+  intro="Spin to pick a random letter from A to Z. It's perfect for Scattergories, word games, alphabet games and phonics practice."
+  icon="🔤"
+  entries={'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')}
+  mode="letters"
+  faqs={faqs}
+>
+  <h2>Games to play with a random letter</h2>
+  <ul>
+    <li><strong>Scattergories-style:</strong> spin a letter, then everyone names a city, food, animal and band starting with it.</li>
+    <li><strong>Alphabet game:</strong> name as many things as you can with the letter before the timer runs out.</li>
+    <li><strong>Phonics:</strong> spin a letter and have students say its sound and a word that starts with it.</li>
+    <li><strong>Baby names:</strong> stuck on a name? Spin for a starting letter.</li>
+  </ul>
+  <p>Tick <strong>Remove winner after each spin</strong> so each letter only comes up once per game.</p>
+</WheelToolPage>

@@ -5,8 +5,9 @@ import Footer from '@components/Footer.astro';
 import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
 
 const title = 'Free Favicon Generator — Convert Image to Favicon.ico Online';
-const description = 'Convert any PNG, JPG or SVG image into a favicon.ico file for your website. Generate 16x16, 32x32, 48x48 and 180x180 icons instantly in your browser. Free, no sign-up.';
+const description = 'Convert any PNG, JPG or SVG into a favicon.ico with 16, 32, 48 and 180px icons, plus the HTML tags. Free, in your browser, no sign-up.';
 const canonical = 'https://zippywidgets.online/tool/favicon-generator/';
+import ToolHero from '@components/ToolHero.astro';
 ---
 
 <Layout title={title} description={description} canonical={canonical}>
@@ -68,15 +69,7 @@ const canonical = 'https://zippywidgets.online/tool/favicon-generator/';
   </script>
 
   <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <a class="back-btn" href="/">← Back to all tools</a>
-
-    <div class="tool-header">
-      <span class="icon">🎨</span>
-      <div>
-        <h1>Free Favicon Generator — Convert Image to Favicon.ico</h1>
-        <p>Turn any PNG, SVG or JPG into a website favicon.ico file with multiple icon sizes. Generate Apple touch icons and HTML tags instantly in your browser.</p>
-      </div>
-    </div>
+    <ToolHero name={`Favicon Generator`} icon={`🎨`} h1={`Free Favicon Generator — Convert Image to Favicon.ico`} intro={`Turn any PNG, SVG or JPG into a website favicon.ico file with multiple icon sizes. Generate Apple touch icons and HTML tags instantly in your browser.`} />
 
     <div class="card">
       <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Upload an image to convert to a favicon">

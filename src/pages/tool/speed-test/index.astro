@@ -7,6 +7,8 @@ import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
 const title = 'Internet Speed Test — WiFi, Ping, Jitter & Upload Check';
 const description = 'Free internet speed test for download, upload, ping and jitter. Works for fiber, Starlink, 5G and gaming. No app, no sign-up.';
 const canonical = 'https://zippywidgets.online/tool/speed-test/';
+import RelatedGuide from '@components/RelatedGuide.astro';
+import ToolHero from '@components/ToolHero.astro';
 ---
 
 <Layout title={title} description={description} canonical={canonical}>
@@ -67,15 +69,7 @@ const canonical = 'https://zippywidgets.online/tool/speed-test/';
   }
   </script>
 <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <a class="back-btn" href="/">← Back to all tools</a>
-
-    <div class="tool-header">
-      <span class="icon">⚡</span>
-      <div>
-        <h1>Internet Speed Test — WiFi Speed, Ping, Jitter &amp; Streamer Check</h1>
-        <p>Check your download speed, upload speed, ping and jitter instantly. Includes a <strong>streamer speed test</strong>, <strong>gaming ping test</strong>, ISP info and connection quality rating — all in your browser, no app or sign-up needed.</p>
-      </div>
-    </div>
+    <ToolHero name={`Internet Speed Test`} icon={`⚡`} h1={`Internet Speed Test — WiFi Speed, Ping, Jitter &amp; Streamer Check`} intro={`Check your download speed, upload speed, ping and jitter instantly. Includes a <strong>streamer speed test</strong>, <strong>gaming ping test</strong>, ISP info and connection quality rating — all in your browser, no app or sign-up needed.`} />
 
     <div class="card">
       <div class="speed-hero">
@@ -277,6 +271,7 @@ const canonical = 'https://zippywidgets.online/tool/speed-test/';
         Read our guide on <a href="/blog/what-is-a-good-internet-speed/" style="color:var(--accent);">what is a good internet speed</a> to learn how download, upload, ping, and jitter affect streaming, gaming, and video calls.
       </p>
     </section>
+    <RelatedGuide slugs={['what-is-a-good-internet-speed']} />
   </main>
 
   <Footer />

@@ -1,0 +1,35 @@
+---
+import AgeToolPage from '@components/AgeToolPage.astro';
+
+const faqs = [
+  { q: 'How old are you when you turn 10,000 days old?', a: 'About 27 years and 4 months old. The exact age depends on how many leap days fall in your life so far, which is why it is worth calculating your own date.' },
+  { q: 'How do I celebrate my 10,000-day birthday?', a: 'Popular ideas include a "10K day" party, a photo post with your share card, writing a letter to yourself for day 20,000, or doing 10 small things you have been putting off. Many people celebrate it like a second 27th birthday.' },
+  { q: 'Has my 10,000th day already passed?', a: 'If you are older than about 27 years and 4 months, yes. The calculator shows the exact date it happened and the date of your next milestone instead, such as 15,000 or 20,000 days.' },
+  { q: 'Is my date of birth saved?', a: 'No. Everything is calculated in your browser and nothing is sent to a server.' },
+];
+---
+
+<AgeToolPage
+  slug="10000-days-old-calculator"
+  title="When Will I Be 10,000 Days Old? 10K Day Birthday Calculator"
+  description="Find the exact date of your 10,000-day birthday, how many days until it arrives, and your 15,000 and 20,000-day milestones. Free and instant."
+  name="10,000 Days Old Calculator"
+  h1="When Will I Be 10,000 Days Old?"
+  intro="Enter your date of birth to find the exact date of your 10,000th day, a once-in-a-lifetime birthday most people never know about."
+  icon="🎉"
+  focus="milestone"
+  faqs={faqs}
+>
+  <h2>Your 10,000-day birthday</h2>
+  <p>Ten thousand days is a big, round milestone that arrives at around 27 years and 4 months. Unlike a normal birthday, almost nobody knows when theirs is, so finding the date (and sharing it) is half the fun.</p>
+  <h3>How it's calculated</h3>
+  <p>The calculator adds exactly 10,000 calendar days to your date of birth, including every leap day in between. It then counts how many days are left from today. If you've already passed 10,000, it shows your next milestone instead.</p>
+  <h3>Other day milestones</h3>
+  <ul>
+    <li><strong>5,000 days:</strong> around 13 years, 8 months</li>
+    <li><strong>15,000 days:</strong> around 41 years, 1 month</li>
+    <li><strong>20,000 days:</strong> around 54 years, 9 months</li>
+    <li><strong>25,000 days:</strong> around 68 years, 5 months</li>
+  </ul>
+  <p>Want the plain number instead? Use the <a href="/tool/age-calculator/">how many days old am I calculator</a>.</p>
+</AgeToolPage>

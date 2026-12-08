@@ -1,0 +1,36 @@
+---
+import WheelToolPage from '@components/WheelToolPage.astro';
+
+const faqs = [
+  { q: 'How do I pick a random number between 1 and 100?', a: 'Press the 1–100 button (or type any range into From and To and press Fill wheel), then spin. Each number has an equal chance.' },
+  { q: 'Can I pick several numbers without repeats?', a: 'Yes. Set "Winners per spin" to how many numbers you need. Each picked number is removed, so there are no duplicates, which is ideal for bingo, raffles or lottery-style draws.' },
+  { q: 'Can I use it as a dice roller?', a: 'Yes. Press "1–6 (dice)" for a six-sided die, or set any range, such as 1–20 for a d20.' },
+  { q: 'What is the largest range?', a: 'Up to 1,000 numbers at a time. For very large ranges, the wheel still works but the labels are hidden to keep it readable.' },
+];
+---
+
+<WheelToolPage
+  slug="random-number-wheel"
+  title="Random Number Wheel: Spin a Number 1–10, 1–100 or Any Range"
+  description="Spin a random number wheel for any range: 1–10, 1–100, dice 1–6 or your own. Pick multiple numbers with no repeats. Free and fair."
+  name="Random Number Wheel"
+  h1="Random Number Wheel"
+  intro="Choose a range and spin to pick a random number. It's great for raffles, bingo, classroom games and dice rolls."
+  icon="🔢"
+  entries={['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']}
+  mode="numbers"
+  faqs={faqs}
+>
+  <h2>How to spin a random number</h2>
+  <ol>
+    <li>Pick a quick range (1–6, 1–20, 1–50, 1–100) or enter your own <strong>From</strong> and <strong>To</strong>.</li>
+    <li>Press <strong>Spin!</strong></li>
+    <li>For multiple numbers without repeats, set <strong>Winners per spin</strong>.</li>
+  </ol>
+  <h3>Popular uses</h3>
+  <ul>
+    <li><strong>Raffle tickets:</strong> fill the wheel with your ticket numbers and draw winners live.</li>
+    <li><strong>Classroom:</strong> pick a student by register number, or a random question number.</li>
+    <li><strong>Games:</strong> use it as a dice roller, a bingo caller or a "pick a card" number.</li>
+  </ul>
+</WheelToolPage>

@@ -1,0 +1,32 @@
+---
+import AgeToolPage from '@components/AgeToolPage.astro';
+
+const faqs = [
+  { q: 'When is my half birthday?', a: 'Your half birthday is six calendar months after your birthday. For example, if your birthday is 10 March, your half birthday is 10 September. Enter your birthday above to see the date and a countdown.' },
+  { q: 'What if my birthday is on the 29th, 30th or 31st?', a: 'If the matching day does not exist six months later (for example 31 August becomes 31 February), the half birthday moves to the 1st of the following month.' },
+  { q: 'Why do people celebrate half birthdays?', a: 'Children with birthdays in the school holidays often celebrate their half birthday in class instead. It is also popular for babies (6 months old) and as a fun excuse for a mid-year treat.' },
+  { q: 'Is my date of birth saved?', a: 'No. Everything is calculated in your browser.' },
+];
+---
+
+<AgeToolPage
+  slug="half-birthday-calculator"
+  title="Half Birthday Calculator: When Is My Half Birthday?"
+  description="Find the exact date of your next half birthday, how many days away it is, and how old you'll be. Free, instant, no sign-up."
+  name="Half Birthday Calculator"
+  h1="Half Birthday Calculator: When Is My Half Birthday?"
+  intro="Enter your date of birth to find your next half birthday, the day you're exactly half a year older, with a countdown."
+  icon="🧁"
+  focus="half"
+  faqs={faqs}
+>
+  <h2>How half birthdays work</h2>
+  <p>A half birthday falls six calendar months after your birthday. It's a favourite for summer-holiday birthdays (so kids can celebrate at school), for babies turning 6 months, and for anyone who wants an extra reason to have cake.</p>
+  <h3>Half birthday ideas</h3>
+  <ul>
+    <li>Bake half a cake, or cut one in half and share it.</li>
+    <li>Do a six-month check-in on your new-year goals.</li>
+    <li>For babies: a 6-month photo shoot with a "½" sign.</li>
+  </ul>
+  <p>You'll also see your age in days and your next day milestone. Full details are on the <a href="/tool/age-calculator/">age calculator</a>.</p>
+</AgeToolPage>

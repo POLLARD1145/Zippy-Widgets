@@ -11,6 +11,8 @@ const title = 'Free PDF Merger — Combine PDF Files Online, No Limits, No Sign-
 const description = 'Merge multiple PDF files into one for free. No file size limits, no watermarks, no sign-up. Reorder pages and download your combined PDF instantly in your browser.';
 const canonical = 'https://zippywidgets.online/tool/pdf-merger/';
 const updated = '2026-07-17';
+import RelatedGuide from '@components/RelatedGuide.astro';
+import ToolHero from '@components/ToolHero.astro';
 ---
 
 <Layout title={title} description={description} canonical={canonical}>
@@ -79,15 +81,7 @@ const updated = '2026-07-17';
   }
   </script>
 <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <a class="back-btn" href="/">← Back to all tools</a>
-
-    <div class="tool-header">
-      <span class="icon">📑</span>
-      <div>
-        <h1>Free PDF Merger — Combine PDF Files Online</h1>
-        <p>Merge multiple PDFs into one file instantly. No limits, no watermarks, no sign-up. Reorder pages and download your combined PDF in seconds.</p>
-      </div>
-    </div>
+    <ToolHero updated={updated} name={`PDF Merger`} icon={`📑`} h1={`Free PDF Merger — Combine PDF Files Online`} intro={`Merge multiple PDFs into one file instantly. No limits, no watermarks, no sign-up. Reorder pages and download your combined PDF in seconds.`} />
 
     <AiAnswer
       tool="PDF Merger"
@@ -171,6 +165,7 @@ const updated = '2026-07-17';
     </section>
 
     <LastUpdated date={updated} />
+    <RelatedGuide slugs={['best-free-pdf-merger-online-no-limits', 'complete-guide-to-online-pdf-management']} />
   </main>
 
   <Footer />

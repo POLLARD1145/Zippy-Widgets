@@ -5,9 +5,46 @@ import Footer from '@components/Footer.astro';
 import { tools } from '@data/tools.ts';
 import { SITE, FEATURES } from '@data/config.ts';
 
-const title = 'ZippyWidgets – Free Online Tools: PDF Merger, Image Compressor, QR Code, Word Counter & More';
-const description = 'Free online tools — spin a random winner wheel, generate Instagram bio fonts, create QR codes, merge PDFs, compress images, and more. No sign-up, works instantly in your browser.';
+const title = 'ZippyWidgets: Free Online Tools, Picker Wheel & Age in Days';
+const description = 'Free browser tools that just work: a fair random picker wheel, how-many-days-old calculator, Instagram bio fonts, PDF merger, QR codes and more. No sign-up.';
 const canonical = 'https://zippywidgets.online/';
+
+const short: Record<string, string> = {
+  '/tool/random-name-picker-wheel/': 'Spin to pick a random winner',
+  '/tool/font-generator/': 'Fancy fonts for your bio',
+  '/tool/age-calculator/': 'How many days old am I?',
+  '/game/': 'Daily word puzzles, sudoku & more',
+  '/tool/pdf-merger/': 'Combine PDFs into one',
+  '/tool/pdf-page-editor/': 'Reorder, rotate, delete pages',
+  '/tool/jpg-to-pdf/': 'Images to a single PDF',
+  '/tool/image-compressor/': 'Shrink JPG, PNG, WebP',
+  '/tool/local-weather-7-day-forecast/': 'Today + 7-day forecast',
+  '/tool/speed-test/': 'Download, upload & ping',
+  '/tool/qr-code-generator/': 'QR codes for links & Wi-Fi',
+  '/tool/word-counter/': 'Words, characters, limits',
+  '/tool/password-generator/': 'Strong random passwords',
+  '/tool/wifi-file-transfer-online/': 'Send files over Wi-Fi',
+  '/tool/json-formatter/': 'Format & convert JSON/CSV',
+  '/tool/favicon-generator/': 'Logo to favicon.ico',
+};
+const groups: [string, string[]][] = [
+  ['Fun & social', ['/tool/random-name-picker-wheel/', '/tool/font-generator/', '/tool/age-calculator/', '/game/']],
+  ['PDF & images', ['/tool/pdf-merger/', '/tool/pdf-page-editor/', '/tool/jpg-to-pdf/', '/tool/image-compressor/']],
+  ['Everyday', ['/tool/local-weather-7-day-forecast/', '/tool/speed-test/', '/tool/qr-code-generator/', '/tool/word-counter/']],
+  ['Handy extras', ['/tool/password-generator/', '/tool/wifi-file-transfer-online/', '/tool/json-formatter/', '/tool/favicon-generator/']],
+];
+const byHref = Object.fromEntries(tools.map((t) => [t.href, t]));
+const categories = groups.map(([name, hrefs]) => ({
+  name,
+  items: hrefs.filter((h) => byHref[h]).map((h) => ({ ...byHref[h], name: byHref[h].name.replace(' — Wi-Fi Transfer', ''), short: short[h] ?? '' })),
+}));
+const faqs = [
+  { q: 'Are ZippyWidgets tools really free?', a: 'Yes. Every tool on ZippyWidgets is completely free with no sign-up, no account, and no subscription. There are no hidden paywalls or premium tiers.' },
+  { q: 'Do I need to install anything or create an account?', a: "No. All tools run entirely in your web browser. Open the page, use the tool, and close the tab when you're done. There is nothing to download, install, or register for." },
+  { q: 'Is my data safe when using these tools?', a: 'Yes. All processing happens locally in your browser. Your text, images, PDFs, passwords and other inputs are never sent to a server. The only exceptions are the Weather tool (Open-Meteo forecast data) and the Speed Test (Cloudflare network), which are disclosed on each page.' },
+  { q: 'Do the tools work on mobile phones?', a: "Yes. Every tool is designed mobile-first and works in iOS and Android browsers. No app needed, just open the page in your phone's browser." },
+  { q: 'Can I use these tools offline?', a: 'Most tools work offline after the page has loaded once, because all processing is client-side. The Weather tool and Speed Test need an internet connection.' },
+];
 ---
 <Layout title={title} description={description} canonical={canonical}>
   <Fragment slot="head">
@@ -37,98 +74,147 @@ const canonical = 'https://zippywidgets.online/';
   </Fragment>
   <Nav />
 
-  <main class="flex flex-col items-center w-full">
-    <div class="max-w-7xl w-full px-4 sm:px-6 lg:px-8">
-    <section class="hero py-8 md:py-12 lg:py-16">
-      <h1>Free Tools, <span class="gradient-text">Instantly.</span></h1>
-      <p class="hero-sub">No sign-up. No clutter. Just fast, useful widgets — right in your browser.</p>
-    </section>
-
-    <section class="tools-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6 py-6 md:py-8 lg:py-10">
-      {tools.map(tool => (
-        <a class="tool-card" href={tool.href}>
-          <div class="icon">{tool.icon}</div>
-          <div>
-            <h3>{tool.name}</h3>
-            <p>{tool.description}</p>
-            <span class="btn-open">{tool.cta}</span>
+  <main class="home">
+    <!-- ───── Hero ───── -->
+    <section class="h-hero">
+      <div class="h-wrap h-hero-grid">
+        <div class="h-hero-copy">
+          <span class="h-eyebrow">✨ Free · No sign-up · Private</span>
+          <h1>Small tools that make your day <span class="gradient-text">a little more fun.</span></h1>
+          <p class="h-lead">Find out how many days old you are, spin a wheel to pick a winner, or give your Instagram bio a glow-up. Everything runs instantly in your browser.</p>
+          <div class="h-cta">
+            <a class="h-btn h-btn-primary" href="/tool/random-name-picker-wheel/">🎡 Spin a wheel</a>
+            <a class="h-btn h-btn-ghost" href="/tool/font-generator/">𝓕𝓪𝓷𝓬𝔂 bio fonts →</a>
           </div>
-        </a>
+        </div>
+
+        <form class="h-try" id="homeAgeForm" action="/tool/age-calculator/">
+          <div class="h-try-badge">Try it now</div>
+          <label for="homeDob">🎂 How many days old are you?</label>
+          <input type="date" id="homeDob" required />
+          <div class="h-try-out" id="homeAgeOut" aria-live="polite">Pick your birthday to find out.</div>
+          <button class="h-btn h-btn-primary h-btn-block" type="submit">See my 10,000-day birthday →</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ───── Featured ───── -->
+    <section class="h-wrap h-section">
+      <div class="h-head">
+        <h2>Most popular</h2>
+        <p>The tools people come back to.</p>
+      </div>
+      <div class="h-feature-grid">
+        <article class="h-feature h-f-age">
+          <a class="h-feature-main" href="/tool/age-calculator/">
+            <div class="h-feature-art" aria-hidden="true"><span class="h-big-num">10,000</span><span class="h-big-cap">days old</span></div>
+            <h3>Days Old Calculator</h3>
+            <p>Your age in days, your 10,000-day birthday, and a shareable card for your story.</p>
+          </a>
+          <div class="h-chips">
+            <a href="/tool/10000-days-old-calculator/">10,000 days</a>
+            <a href="/tool/how-many-seconds-old-am-i/">Seconds old</a>
+            <a href="/tool/how-many-weeks-old-am-i/">Weeks old</a>
+            <a href="/tool/half-birthday-calculator/">Half birthday</a>
+          </div>
+        </article>
+
+        <article class="h-feature h-f-wheel">
+          <a class="h-feature-main" href="/tool/random-name-picker-wheel/">
+            <div class="h-feature-art" aria-hidden="true">
+              <svg class="h-wheel" viewBox="0 0 100 100">
+                <g>
+                  <path d="M50 50 L50 2 A48 48 0 0 1 91.6 26 Z" fill="#7c6af7"/>
+                  <path d="M50 50 L91.6 26 A48 48 0 0 1 91.6 74 Z" fill="#f97316"/>
+                  <path d="M50 50 L91.6 74 A48 48 0 0 1 50 98 Z" fill="#06b6d4"/>
+                  <path d="M50 50 L50 98 A48 48 0 0 1 8.4 74 Z" fill="#ec4899"/>
+                  <path d="M50 50 L8.4 74 A48 48 0 0 1 8.4 26 Z" fill="#84cc16"/>
+                  <path d="M50 50 L8.4 26 A48 48 0 0 1 50 2 Z" fill="#f59e0b"/>
+                </g>
+                <circle cx="50" cy="50" r="8" fill="#0f1117"/>
+              </svg>
+            </div>
+            <h3>Random Picker Wheel</h3>
+            <p>Fair spins for classrooms, giveaways and games. Remove winners, draw several, go fullscreen.</p>
+          </a>
+          <div class="h-chips">
+            <a href="/tool/giveaway-winner-picker/">Giveaways</a>
+            <a href="/tool/yes-or-no-wheel/">Yes or no</a>
+            <a href="/tool/random-number-wheel/">Numbers</a>
+            <a href="/tool/team-generator-wheel/">Teams</a>
+          </div>
+        </article>
+
+        <article class="h-feature h-f-font">
+          <a class="h-feature-main" href="/tool/font-generator/">
+            <div class="h-feature-art" aria-hidden="true">
+              <span class="h-font-sample">𝓫𝓮 𝔂𝓸𝓾</span>
+              <span class="h-font-sample h-fs2">𝗯𝗲 𝘆𝗼𝘂</span>
+              <span class="h-font-sample h-fs3">ⓑⓔ ⓨⓞⓤ</span>
+            </div>
+            <h3>Instagram Bio Fonts</h3>
+            <p>30 copy-and-paste font styles for Instagram, TikTok and Discord bios.</p>
+          </a>
+          <div class="h-chips">
+            <a href="/tool/font-generator/">Instagram</a>
+            <a href="/tool/font-generator/#text=TikTok">TikTok</a>
+            <a href="/tool/font-generator/#text=Discord">Discord</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ───── All tools ───── -->
+    <section class="h-wrap h-section" id="all-tools">
+      <div class="h-head">
+        <h2>All tools</h2>
+        <p>{tools.length} free tools. No accounts, no uploads.</p>
+      </div>
+      <div class="h-cats">
+        {categories.map((cat) => (
+          <div class="h-cat">
+            <h3>{cat.name}</h3>
+            <ul>
+              {cat.items.map((t) => (
+                <li>
+                  <a href={t.href}>
+                    <span class="h-ic">{t.icon}</span>
+                    <span class="h-tx"><strong>{t.name}</strong><small>{t.short}</small></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- ───── Trust ───── -->
+    <section class="h-wrap h-section">
+      <div class="h-trust">
+        <div><span>🆓</span><strong>Always free</strong><p>No paywalls, premium tiers or trials.</p></div>
+        <div><span>🔒</span><strong>Private by design</strong><p>Your files and text stay on your device.</p></div>
+        <div><span>⚡</span><strong>Instant</strong><p>No sign-up, no install. Open and go.</p></div>
+        <div><span>📱</span><strong>Works on your phone</strong><p>Built for mobile first.</p></div>
+      </div>
+    </section>
+
+    <!-- ───── FAQ ───── -->
+    <section class="h-wrap h-section h-faq">
+      <div class="h-head"><h2>Questions</h2></div>
+      {faqs.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
       ))}
-    </section>
-
-    <section class="card mt-4 md:mt-6 flex flex-col gap-4 text-[var(--muted)] leading-7 text-[0.93rem]">
-      <h2 style="font-size:1rem;font-weight:700;color:var(--text);margin-bottom:0;">Why ZippyWidgets?</h2>
-      <p>Every tool on ZippyWidgets is built around one principle: <strong>no friction</strong>. There are no accounts to create, no email addresses to hand over, no paywalls to navigate, and no apps to download. Open the page, use the tool, done. All processing happens directly in your browser — your text, your dates, your WiFi passwords, your PDFs, and your images never leave your device.</p>
-      <p>The tools here cover the tasks that come up repeatedly in everyday digital life. The <strong>PDF Merger</strong> combines multiple PDFs into one file with no limits, no watermarks, and no uploads. The <strong>Image Compressor</strong> shrinks JPG, PNG and WebP images for faster websites and social media uploads. The <strong>Password Generator</strong> creates cryptographically random passwords with a live strength meter. The <strong>JSON Formatter</strong> formats, validates and converts JSON and CSV data for developers. The <strong>Favicon Generator</strong> turns any logo into a multi-size favicon.ico file. The <strong>Random Picker Wheel</strong> is used by teachers, streamers, and event hosts worldwide for fair, transparent selections. The <strong>Font Generator</strong> produces over 30 Unicode text styles that paste directly into Instagram, TikTok, Discord, and Twitter. The <strong>Word Counter</strong> tracks not just words but platform-specific character limits for Twitter, LinkedIn, TikTok, SMS, and more. The <strong>QR Code Generator</strong> creates WiFi, URL, email, and plain-text QR codes with custom colours and high-resolution PNG export. The <strong>Age Calculator</strong> gives precise results down to hours lived and days until the next birthday. The <strong>Speed Test</strong> measures download, upload, ping and jitter against Cloudflare's global network — with plain-English connection quality ratings for gaming, streaming, video calls and more.</p>
-      <p>All tools are free. All tools work offline after first load. <a href="/blog/" style="color:var(--accent);">Read the blog</a> for in-depth guides on getting the most out of each one.</p>
-    </section>
-
-    <section class="card mt-4 md:mt-6 flex flex-col gap-4 text-[var(--muted)] leading-7 text-[0.93rem]">
-      <h2 style="font-size:1rem;font-weight:700;color:var(--text);margin-bottom:0;">Frequently Asked Questions</h2>
-      <div class="faq-item">
-        <h3 style="font-size:.95rem;font-weight:700;color:var(--text);">Are ZippyWidgets tools really free?</h3>
-        <p>Yes. Every tool on ZippyWidgets is completely free with no sign-up, no account, and no subscription. There are no hidden paywalls or premium tiers.</p>
-      </div>
-      <div class="faq-item">
-        <h3 style="font-size:.95rem;font-weight:700;color:var(--text);">Do I need to install anything or create an account?</h3>
-        <p>No. All tools run entirely in your web browser. Open the page, use the tool, and close the tab when you're done. There is nothing to download, install, or register for. The tools work on desktop, tablet, and mobile browsers.</p>
-      </div>
-      <div class="faq-item">
-        <h3 style="font-size:.95rem;font-weight:700;color:var(--text);">Is my data safe when using these tools?</h3>
-        <p>Yes. All processing happens locally in your browser using JavaScript. Your text, images, PDFs, passwords, and other inputs are never transmitted to any server. The only exceptions are the Weather tool (which queries Open-Meteo for forecast data) and the Speed Test (which measures throughput against Cloudflare's network). These external requests are clearly disclosed on each tool's page.</p>
-      </div>
-      <div class="faq-item">
-        <h3 style="font-size:.95rem;font-weight:700;color:var(--text);">Do the tools work on mobile phones?</h3>
-        <p>Yes. Every tool is designed mobile-first and works on iOS and Android browsers. The interfaces are touch-friendly, responsive, and adapt to narrow screen widths. No app installation is required — just visit the URL in your phone's browser.</p>
-      </div>
-      <div class="faq-item">
-        <h3 style="font-size:.95rem;font-weight:700;color:var(--text);">Can I use these tools offline?</h3>
-        <p>Most tools work offline after the page has loaded once, because all processing is client-side. The exceptions are the Weather tool and Speed Test, which require an internet connection to fetch live data. Tools that process files (PDF Merger, Image Compressor, JPG to PDF, Favicon Generator) work entirely offline.</p>
-      </div>
-      <div class="faq-item">
-        <h3 style="font-size:.95rem;font-weight:700;color:var(--text);">Are the tools ad-free?</h3>
-        <p>ZippyWidgets keeps the core tool experience clean and free. If advertising is added in the future to help fund the site, it will be deferred and isolated from the primary tool interface so it never blocks interaction or causes layout shifts. The core functionality is never gated behind ads.</p>
-      </div>
     </section>
 
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Are ZippyWidgets tools really free?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Every tool on ZippyWidgets is completely free with no sign-up, no account, and no subscription. There are no hidden paywalls or premium tiers." }
-        },
-        {
-          "@type": "Question",
-          "name": "Do I need to install anything or create an account?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. All tools run entirely in your web browser. Open the page, use the tool, and close the tab when you're done. There is nothing to download, install, or register for. The tools work on desktop, tablet, and mobile browsers." }
-        },
-        {
-          "@type": "Question",
-          "name": "Is my data safe when using these tools?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. All processing happens locally in your browser using JavaScript. Your text, images, PDFs, passwords, and other inputs are never transmitted to any server. The only exceptions are the Weather tool (which queries Open-Meteo for forecast data) and the Speed Test (which measures throughput against Cloudflare's network). These external requests are clearly disclosed on each tool's page." }
-        },
-        {
-          "@type": "Question",
-          "name": "Do the tools work on mobile phones?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Every tool is designed mobile-first and works on iOS and Android browsers. The interfaces are touch-friendly, responsive, and adapt to narrow screen widths. No app installation is required — just visit the URL in your phone's browser." }
-        },
-        {
-          "@type": "Question",
-          "name": "Can I use these tools offline?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Most tools work offline after the page has loaded once, because all processing is client-side. The exceptions are the Weather tool and Speed Test, which require an internet connection to fetch live data. Tools that process files (PDF Merger, Image Compressor, JPG to PDF, Favicon Generator) work entirely offline." }
-        },
-        {
-          "@type": "Question",
-          "name": "Are the tools ad-free?",
-          "acceptedAnswer": { "@type": "Answer", "text": "ZippyWidgets keeps the core tool experience clean and free. If advertising is added in the future to help fund the site, it will be deferred and isolated from the primary tool interface so it never blocks interaction or causes layout shifts. The core functionality is never gated behind ads." }
-        }
-      ]
+      "mainEntity": faqs.map((f) => ({ "@type": "Question", "name": f.q, "acceptedAnswer": { "@type": "Answer", "text": f.a } })),
     })} />
-    </div>
 
     {FEATURES.adsEnabled && (
       <>
@@ -156,6 +242,136 @@ const canonical = 'https://zippywidgets.online/';
       </>
     )}
   </main>
+
+  <script is:inline>
+    (function () {
+      var form = document.getElementById('homeAgeForm');
+      var input = document.getElementById('homeDob');
+      var out = document.getElementById('homeAgeOut');
+      var pad = function (n) { return String(n).padStart(2, '0'); };
+      var t = new Date();
+      input.max = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+      function calc() {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(input.value);
+        if (!m) { out.textContent = 'Pick your birthday to find out.'; return; }
+        var dob = new Date(+m[1], +m[2] - 1, +m[3]);
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var days = Math.round((today - dob) / 864e5);
+        if (days < 0) { out.textContent = 'That date is in the future!'; return; }
+        out.innerHTML = '';
+        var b = document.createElement('strong'); b.textContent = days.toLocaleString();
+        out.append('You are ', b, ' days old 🎉');
+      }
+      input.addEventListener('input', calc);
+      input.addEventListener('change', calc);
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        location.href = '/tool/10000-days-old-calculator/' + (input.value ? '#dob=' + input.value : '');
+      });
+    })();
+  </script>
+
+  <style>
+    .home { width: 100%; }
+    .h-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .h-section { margin-top: 3.5rem; }
+    .h-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+    .h-head h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: -.01em; }
+    .h-head p { color: var(--muted); font-size: .95rem; }
+
+    /* hero */
+    .h-hero { position: relative; padding: 3.5rem 0 1rem; overflow: hidden; }
+    .h-hero::before { content: ''; position: absolute; inset: -40% -10% auto; height: 520px; pointer-events: none;
+      background: radial-gradient(closest-side, rgba(51,115,240,.22), transparent 70%), radial-gradient(closest-side at 80% 30%, rgba(45,212,167,.12), transparent 70%); }
+    .h-hero-grid { position: relative; display: grid; grid-template-columns: 1.25fr 1fr; gap: 3rem; align-items: center; }
+    .h-eyebrow { display: inline-block; font-size: .8rem; font-weight: 600; color: var(--accent); background: rgba(51,115,240,.12);
+      border: 1px solid rgba(51,115,240,.3); padding: .3rem .75rem; border-radius: 99px; }
+    .h-hero h1 { font-size: clamp(2.1rem, 5vw, 3.5rem); font-weight: 900; line-height: 1.08; letter-spacing: -.025em; margin-top: 1rem; }
+    .h-lead { color: var(--muted); font-size: 1.1rem; line-height: 1.65; margin-top: 1rem; max-width: 34rem; }
+    .h-cta { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1.6rem; }
+    .h-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .8rem 1.3rem; border-radius: 12px;
+      font-weight: 700; font-size: .95rem; transition: transform .15s, box-shadow .15s, background .15s; border: 1px solid transparent; cursor: pointer; }
+    .h-btn:hover { transform: translateY(-1px); }
+    .h-btn-primary { background: var(--grad); color: #fff; box-shadow: 0 8px 24px -8px rgba(51,115,240,.7); }
+    .h-btn-ghost { border-color: var(--border); color: var(--text); background: var(--surface); }
+    .h-btn-ghost:hover { border-color: var(--accent); }
+    .h-btn-block { width: 100%; }
+
+    .h-try { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 1.6rem;
+      box-shadow: 0 24px 60px -24px rgba(15,17,23,.35); display: flex; flex-direction: column; gap: .8rem; }
+    .h-try-badge { position: absolute; top: -12px; right: 18px; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+      background: #f97316; color: #fff; padding: .25rem .6rem; border-radius: 99px; }
+    .h-try label { font-weight: 700; font-size: 1.05rem; }
+    .h-try input { font-size: 1rem; padding: .7rem .8rem; }
+    .h-try-out { min-height: 3.2rem; display: block; line-height: 2.2rem; text-align: center; border-radius: 12px;
+      background: var(--surface2); color: var(--muted); font-size: .95rem; padding: .5rem; }
+    .h-try-out strong { color: var(--text); font-size: 1.5rem; font-weight: 900; margin: 0 .3rem; }
+
+    /* featured */
+    .h-feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+    .h-feature { display: flex; flex-direction: column; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); overflow: hidden;
+      transition: transform .2s, box-shadow .2s, border-color .2s; }
+    .h-feature:hover { transform: translateY(-3px); box-shadow: 0 20px 40px -20px rgba(15,17,23,.35); border-color: var(--accent); }
+    .h-feature-main { display: block; padding: 0 1.3rem 1rem; color: inherit; flex: 1; }
+    .h-feature-main h3 { font-size: 1.15rem; font-weight: 800; margin-top: 1rem; }
+    .h-feature-main p { color: var(--muted); font-size: .9rem; line-height: 1.55; margin-top: .35rem; }
+    .h-feature-art { margin: 0 -1.3rem; height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; }
+    .h-f-age .h-feature-art { background: linear-gradient(135deg, #f97316, #ec4899); }
+    .h-f-wheel .h-feature-art { background: linear-gradient(135deg, #0f2a66, #3373f0); }
+    .h-f-font .h-feature-art { background: linear-gradient(135deg, #0ea5e9, #14b8a6); gap: .1rem; }
+    .h-big-num { font-size: 3rem; font-weight: 900; letter-spacing: -.03em; line-height: 1; }
+    .h-big-cap { font-weight: 700; opacity: .9; }
+    .h-wheel { width: 110px; height: 110px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
+    .h-wheel g { transform-origin: 50px 50px; animation: h-spin 9s cubic-bezier(.2,.7,.3,1) infinite; }
+    @keyframes h-spin { 0% { transform: rotate(0); } 60%, 100% { transform: rotate(1440deg); } }
+    @media (prefers-reduced-motion: reduce) { .h-wheel g { animation: none; } }
+    .h-font-sample { font-size: 1.6rem; line-height: 1.2; }
+    .h-fs2 { font-size: 1.3rem; opacity: .85; }
+    .h-fs3 { font-size: 1.1rem; opacity: .7; }
+    .h-chips { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0 1.3rem 1.3rem; }
+    .h-chips a { font-size: .78rem; font-weight: 600; padding: .3rem .7rem; border-radius: 99px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+    .h-chips a:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* categories */
+    .h-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
+    .h-cat h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; margin-bottom: .6rem; }
+    .h-cat ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .4rem; }
+    .h-cat a { display: flex; align-items: center; gap: .7rem; padding: .6rem .7rem; border-radius: 12px; border: 1px solid transparent; color: inherit; transition: background .15s, border-color .15s; }
+    .h-cat a:hover { background: var(--surface); border-color: var(--border); }
+    .h-ic { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; background: var(--surface2); font-size: 1.2rem; }
+    .h-tx { display: flex; flex-direction: column; min-width: 0; }
+    .h-tx strong { font-size: .9rem; font-weight: 700; }
+    .h-tx small { font-size: .78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* trust */
+    .h-trust { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; padding: 1.5rem; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
+    .h-trust span { font-size: 1.5rem; }
+    .h-trust strong { display: block; margin-top: .3rem; }
+    .h-trust p { color: var(--muted); font-size: .85rem; margin-top: .2rem; }
+
+    /* faq */
+    .h-faq { max-width: 820px; margin-bottom: 3rem; }
+    .h-faq details { border-bottom: 1px solid var(--border); padding: 1rem 0; }
+    .h-faq summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+    .h-faq summary::-webkit-details-marker { display: none; }
+    .h-faq summary::after { content: '+'; color: var(--accent); font-size: 1.3rem; line-height: 1; }
+    .h-faq details[open] summary::after { content: '–'; }
+    .h-faq details p { color: var(--muted); line-height: 1.7; margin-top: .6rem; font-size: .93rem; }
+
+    @media (max-width: 960px) {
+      .h-hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .h-feature-grid { grid-template-columns: 1fr; }
+      .h-cats { grid-template-columns: repeat(2, 1fr); }
+      .h-trust { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .h-hero { padding-top: 2rem; }
+      .h-section { margin-top: 2.5rem; }
+      .h-cats { grid-template-columns: 1fr; }
+      .h-feature-art { height: 120px; }
+    }
+  </style>
 
   <Footer />
 </Layout>

@@ -12,6 +12,8 @@ const title = 'Free Online QR Code Generator (High-Res PNG Downloads)';
 const description = 'Instantly convert text, links, or Wi-Fi passwords into downloadable QR codes. Custom color scaling with completely offline browser processing.';
 const canonical = 'https://zippywidgets.online/tool/qr-code-generator/';
 const updated = '2026-07-17';
+import RelatedGuide from '@components/RelatedGuide.astro';
+import ToolHero from '@components/ToolHero.astro';
 ---
 
 <Layout title={title} description={description} canonical={canonical}>
@@ -85,15 +87,7 @@ const updated = '2026-07-17';
   }
   </script>
 <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <a class="back-btn" href="/">← Back to all tools</a>
-
-    <div class="tool-header">
-      <span class="icon">📷</span>
-      <div>
-        <h1>Free QR Code Generator — WiFi, URL, Menu &amp; Custom Color</h1>
-        <p>Create custom color QR codes for WiFi passwords, restaurant menus, Google reviews, URLs, and business cards. Choose size and colors — download PNG instantly. No sign-up.</p>
-      </div>
-    </div>
+    <ToolHero updated={updated} name={`QR Code Generator`} icon={`📷`} h1={`Free QR Code Generator — WiFi, URL, Menu &amp; Custom Color`} intro={`Create custom color QR codes for WiFi passwords, restaurant menus, Google reviews, URLs, and business cards. Choose size and colors — download PNG instantly. No sign-up.`} />
 
     <AiAnswer
       tool="QR Code Generator"
@@ -395,6 +389,7 @@ const updated = '2026-07-17';
     <LastUpdated date={updated} />
 
     <RatingWidget toolSlug="qr-code-generator" />
+    <RelatedGuide slugs={['how-to-make-qr-code-for-wifi', 'best-free-qr-code-generator-with-logo']} />
   </main>
 
   <Footer />

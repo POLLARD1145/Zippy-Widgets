@@ -1,0 +1,408 @@
+---
+/**
+ * Shared spin-the-wheel tool. Used by the main picker wheel page and the preset wheel pages.
+ * - entries: starting list (a #entries=... hash in the URL overrides it)
+ * - mode: 'teams' adds the team generator panel; 'numbers' adds a number-range filler; 'letters' adds A–Z helpers
+ */
+export interface Props {
+  entries: string[];
+  mode?: 'default' | 'numbers' | 'letters' | 'teams';
+  removeWinnerDefault?: boolean;
+}
+const { entries, mode = 'default', removeWinnerDefault = false } = Astro.props;
+---
+
+<div class="card pw" id="pwCard" data-entries={JSON.stringify(entries)} data-mode={mode}>
+  <div id="wheelWrap">
+    <div class="wheel-pointer"></div>
+    <canvas id="wheelCanvas" width="380" height="380" aria-label="Spinning wheel"></canvas>
+    <div class="wheel-result" id="wheelResult" aria-live="polite">Click the wheel or press Spin!</div>
+    <div class="btn-group">
+      <button class="btn btn-primary" id="pwSpin" type="button">🎲 Spin!</button>
+      <button class="btn btn-secondary" id="pwFull" type="button">⛶ Fullscreen</button>
+      <button class="btn btn-secondary" id="pwSound" type="button" aria-pressed="true">🔊 Sound on</button>
+    </div>
+  </div>
+
+  <div class="pw-options">
+    <label><input type="checkbox" id="pwRemove" checked={removeWinnerDefault} /> Remove winner after each spin</label>
+    <label>Winners per spin
+      <input type="number" id="pwCount" min="1" max="50" value="1" />
+    </label>
+  </div>
+
+  <div class="pw-winners" id="pwWinnersBox" hidden>
+    <div class="pw-winners-head">
+      <strong>Winners</strong>
+      <span>
+        <button class="btn btn-secondary btn-sm" id="pwCopyWinners" type="button">Copy</button>
+        <button class="btn btn-secondary btn-sm" id="pwClearWinners" type="button">Clear</button>
+      </span>
+    </div>
+    <ol id="pwWinners"></ol>
+  </div>
+
+  {mode === 'numbers' && (
+    <div class="pw-helper">
+      <label>From <input type="number" id="pwFrom" value="1" /></label>
+      <label>to <input type="number" id="pwTo" value="10" /></label>
+      <button class="btn btn-secondary" id="pwFillNumbers" type="button">Fill wheel</button>
+      <span class="pw-quick">
+        <button class="btn btn-secondary btn-sm" data-range="1-6" type="button">1–6 (dice)</button>
+        <button class="btn btn-secondary btn-sm" data-range="1-20" type="button">1–20</button>
+        <button class="btn btn-secondary btn-sm" data-range="1-50" type="button">1–50</button>
+        <button class="btn btn-secondary btn-sm" data-range="1-100" type="button">1–100</button>
+      </span>
+    </div>
+  )}
+
+  {mode === 'letters' && (
+    <div class="pw-helper">
+      <button class="btn btn-secondary btn-sm" data-letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ" type="button">A–Z</button>
+      <button class="btn btn-secondary btn-sm" data-letters="AEIOU" type="button">Vowels</button>
+      <button class="btn btn-secondary btn-sm" data-letters="BCDFGHJKLMNPRSTVWY" type="button">Consonants (no Q, X, Z)</button>
+    </div>
+  )}
+
+  <div class="entries-area mt-3">
+    <label for="wheelTextarea">Entries, one per line (at least 2). Add a name twice to give it 2 chances.</label>
+    <textarea id="wheelTextarea"></textarea>
+    <div class="btn-group">
+      <button class="btn btn-secondary" id="pwUpdate" type="button">Update Wheel</button>
+      <button class="btn btn-secondary" id="pwShuffle" type="button">🔀 Shuffle</button>
+      <label class="btn btn-secondary pw-file">📄 Import CSV / TXT<input type="file" id="pwFile" accept=".csv,.txt,text/csv,text/plain" hidden /></label>
+      <button class="btn btn-secondary" id="pwShare" type="button">🔗 Copy wheel link</button>
+    </div>
+    <p class="pw-note" id="pwNote"></p>
+    <div class="entries-chips mt-2" id="wheelChips"></div>
+  </div>
+
+  {mode === 'teams' && (
+    <div class="pw-teams">
+      <h2 class="pw-h">Split everyone into teams</h2>
+      <div class="pw-helper">
+        <label>Number of teams <input type="number" id="pwTeamCount" min="2" max="20" value="2" /></label>
+        <button class="btn btn-primary" id="pwMakeTeams" type="button">👥 Make random teams</button>
+      </div>
+      <div class="pw-team-grid" id="pwTeams"></div>
+    </div>
+  )}
+
+  <canvas class="pw-confetti" id="pwConfetti" aria-hidden="true"></canvas>
+</div>
+
+<style is:global>
+  .pw { position:relative; overflow:hidden; }
+  .pw:fullscreen { background:var(--bg); overflow:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2rem; }
+  .pw:fullscreen .entries-area, .pw:fullscreen .pw-helper, .pw:fullscreen .pw-teams, .pw:fullscreen .pw-options { display:none; }
+  .pw:fullscreen .wheel-result { font-size:2.6rem; }
+  .pw-options { display:flex; flex-wrap:wrap; gap:.6rem 1.4rem; justify-content:center; margin-top:1rem; font-size:.88rem; color:var(--muted); }
+  .pw-options label { display:flex; align-items:center; gap:.45rem; }
+  .pw-options input[type=number], .pw-helper input[type=number] { width:5rem; padding:.3rem .5rem; border:1px solid var(--border); border-radius:8px; background:var(--surface2); }
+  .pw-options input[type=checkbox] { width:auto; }
+  .pw-winners { margin-top:1rem; padding:.8rem 1rem; border:1px solid var(--border); border-radius:10px; background:var(--surface2); }
+  .pw-winners-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+  .pw-winners ol { padding-left:1.4rem; margin:0; color:var(--text); }
+  .pw-helper { display:flex; flex-wrap:wrap; gap:.5rem .8rem; align-items:center; margin-top:1rem; font-size:.88rem; color:var(--muted); }
+  .pw-helper label { display:flex; align-items:center; gap:.4rem; }
+  .pw-quick { display:flex; flex-wrap:wrap; gap:.4rem; }
+  .btn-sm { padding:.3rem .7rem; font-size:.8rem; }
+  .pw-file { cursor:pointer; }
+  .pw-note { color:var(--muted); font-size:.82rem; min-height:1em; margin-top:.5rem; }
+  .pw-h { font-size:1rem; font-weight:700; margin:1.4rem 0 .2rem; }
+  .pw-team-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:.6rem; margin-top:.8rem; }
+  .pw-team { border:1px solid var(--border); border-radius:10px; padding:.6rem .8rem; background:var(--surface2); font-size:.88rem; }
+  .pw-team strong { display:block; margin-bottom:.3rem; }
+  .pw-team ul { list-style:none; padding:0; margin:0; color:var(--muted); }
+  .pw-confetti { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+</style>
+
+<script is:inline>
+(() => {
+  'use strict';
+  const COLORS = ['#7c6af7','#f97316','#06b6d4','#ec4899','#84cc16','#f59e0b','#14b8a6','#8b5cf6','#ef4444','#3b82f6'];
+  const $ = (id) => document.getElementById(id);
+  const card = $('pwCard');
+  const mode = card.dataset.mode;
+  const canvas = $('wheelCanvas');
+  const ctx = canvas.getContext('2d');
+  const ta = $('wheelTextarea');
+  const resultEl = $('wheelResult');
+  const note = (t) => { $('pwNote').textContent = t || ''; };
+
+  let entries = JSON.parse(card.dataset.entries || '[]');
+  let angle = 0;
+  let spinning = false;
+  let soundOn = true;
+  let audio = null;
+  const winners = [];
+
+  // Fair random integer in [0, n) using the Web Crypto API (no modulo bias).
+  function randInt(n) {
+    const max = Math.floor(0xffffffff / n) * n;
+    const buf = new Uint32Array(1);
+    do { crypto.getRandomValues(buf); } while (buf[0] >= max);
+    return buf[0] % n;
+  }
+  const rand01 = () => randInt(1e6) / 1e6;
+
+  function parseList(text) { return text.split(/\r?\n/).map((s) => s.trim()).filter(Boolean); }
+
+  function setEntries(list, { silent = false } = {}) {
+    entries = list.slice(0, 1000);
+    ta.value = entries.join('\n');
+    angle = 0;
+    draw(); renderChips();
+    if (!silent) updateHash();
+  }
+
+  function size() {
+    const full = document.fullscreenElement === card;
+    const s = full ? Math.min(window.innerHeight - 200, window.innerWidth - 60) : Math.min(380, card.clientWidth - 40);
+    canvas.width = canvas.height = Math.max(200, s);
+    draw();
+  }
+
+  function draw() {
+    const n = entries.length;
+    const cx = canvas.width / 2, r = cx - 4;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!n) return;
+    const arc = (2 * Math.PI) / n;
+    const fontPx = Math.max(8, Math.min(canvas.width / 24, (canvas.width * 0.9) / n));
+    for (let i = 0; i < n; i++) {
+      const start = angle + i * arc;
+      ctx.beginPath(); ctx.moveTo(cx, cx); ctx.arc(cx, cx, r, start, start + arc); ctx.closePath();
+      // avoid two neighbours with the same colour when n % 10 === 1
+      ctx.fillStyle = COLORS[(i === n - 1 && n % COLORS.length === 1 && n > 1) ? 1 : i % COLORS.length];
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.lineWidth = 1.5; ctx.stroke();
+      if (n <= 200) {
+        ctx.save(); ctx.translate(cx, cx); ctx.rotate(start + arc / 2);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#fff';
+        ctx.font = `bold ${fontPx}px Inter, sans-serif`;
+        ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 3;
+        const e = entries[i];
+        ctx.fillText(e.length > 16 ? e.slice(0, 16) + '…' : e, r - 12, fontPx / 3);
+        ctx.restore();
+      }
+    }
+    ctx.beginPath(); ctx.arc(cx, cx, Math.max(16, canvas.width * 0.06), 0, 2 * Math.PI);
+    ctx.fillStyle = '#0f1117'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  function renderChips() {
+    const box = $('wheelChips');
+    box.replaceChildren(...entries.slice(0, 300).map((e, i) => {
+      const chip = document.createElement('div'); chip.className = 'chip';
+      chip.style.borderLeft = `3px solid ${COLORS[i % COLORS.length]}`;
+      const s = document.createElement('span'); s.textContent = e;
+      const b = document.createElement('button'); b.type = 'button'; b.title = 'Remove'; b.textContent = '✕';
+      b.addEventListener('click', () => { entries.splice(i, 1); setEntries(entries); });
+      chip.append(s, b); return chip;
+    }));
+  }
+
+  // ---- sound (WebAudio tick, no files) ----
+  function tickSound() {
+    if (!soundOn) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'square'; o.frequency.value = 900;
+      g.gain.setValueAtTime(0.04, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.04);
+      o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.05);
+    } catch {}
+  }
+  function winSound() {
+    if (!soundOn || !audio) return;
+    [523, 659, 784].forEach((f, k) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      const t = audio.currentTime + k * 0.12;
+      o.frequency.value = f; g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.32);
+    });
+  }
+
+  // ---- confetti ----
+  function confetti() {
+    const c = $('pwConfetti'); const g = c.getContext('2d');
+    c.width = card.clientWidth; c.height = card.clientHeight;
+    const parts = Array.from({ length: 140 }, () => ({
+      x: c.width / 2, y: c.height * 0.3, vx: (rand01() - 0.5) * 14, vy: -rand01() * 12 - 3,
+      s: 4 + rand01() * 5, col: COLORS[randInt(COLORS.length)], r: rand01() * 6,
+    }));
+    let frame = 0;
+    (function step() {
+      g.clearRect(0, 0, c.width, c.height);
+      parts.forEach((p) => { p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.r += 0.2;
+        g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.col; g.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6); g.restore(); });
+      if (++frame < 110) requestAnimationFrame(step); else g.clearRect(0, 0, c.width, c.height);
+    })();
+  }
+
+  // ---- spin: winner is chosen first (crypto-random), then the wheel animates to it ----
+  function spinOnce() {
+    return new Promise((resolve) => {
+      const n = entries.length;
+      const arc = (2 * Math.PI) / n;
+      const idx = randInt(n);
+      const pointer = -Math.PI / 2;
+      // land somewhere inside the segment (not on the edge)
+      const offset = (0.15 + 0.7 * rand01()) * arc;
+      const targetMod = (((pointer - (idx * arc + offset)) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const startMod = ((angle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const turns = 5 + randInt(3);
+      const total = turns * 2 * Math.PI + ((targetMod - startMod + 2 * Math.PI) % (2 * Math.PI));
+      const start = angle, dur = 4200 + randInt(1200);
+      const t0 = performance.now();
+      let lastSeg = -1;
+      (function frame(now) {
+        const t = Math.min(1, (now - t0) / dur);
+        const ease = 1 - Math.pow(1 - t, 4);
+        angle = start + total * ease;
+        draw();
+        const seg = Math.floor(((((pointer - angle) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / arc);
+        if (seg !== lastSeg) { if (lastSeg !== -1) tickSound(); lastSeg = seg; }
+        if (t < 1) requestAnimationFrame(frame); else resolve(idx);
+      })(t0);
+    });
+  }
+
+  async function spin() {
+    if (spinning) return;
+    if (entries.length < 2) { note('Add at least 2 entries to spin.'); return; }
+    spinning = true; $('pwSpin').disabled = true; note('');
+    const count = Math.max(1, Math.min(50, parseInt($('pwCount').value, 10) || 1));
+    const remove = $('pwRemove').checked || count > 1;
+    const picked = [];
+    for (let k = 0; k < count && entries.length >= (remove ? 1 : 2); k++) {
+      resultEl.textContent = count > 1 ? `🎲 Spinning… (${k + 1} of ${count})` : '🎲 Spinning…';
+      if (entries.length === 1) { picked.push(entries[0]); winners.push(entries[0]); entries = []; ta.value = ''; renderChips(); draw(); break; }
+      const idx = await spinOnce();
+      const w = entries[idx];
+      picked.push(w); winners.push(w);
+      resultEl.textContent = '🎉 ' + w + '!';
+      winSound(); confetti();
+      if (remove) {
+        await new Promise((r) => setTimeout(r, count > 1 ? 900 : 1400));
+        entries.splice(idx, 1);
+        ta.value = entries.join('\n'); renderChips(); draw();
+      }
+    }
+    if (count > 1) resultEl.textContent = '🎉 ' + picked.join(', ');
+    renderWinners();
+    updateHash();
+    spinning = false; $('pwSpin').disabled = false;
+  }
+
+  function renderWinners() {
+    $('pwWinnersBox').hidden = winners.length === 0;
+    $('pwWinners').replaceChildren(...winners.map((w) => { const li = document.createElement('li'); li.textContent = w; return li; }));
+  }
+
+  // ---- URL state ----
+  function updateHash() {
+    const p = new URLSearchParams(); p.set('entries', entries.join('\n'));
+    history.replaceState(null, '', '#' + p.toString());
+  }
+  function fromHash() {
+    if (location.hash.length < 2) return null;
+    const list = parseList(new URLSearchParams(location.hash.slice(1)).get('entries') || '');
+    return list.length >= 2 ? list : null;
+  }
+
+  // ---- controls ----
+  $('pwSpin').addEventListener('click', spin);
+  canvas.addEventListener('click', spin);
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && document.fullscreenElement === card) { e.preventDefault(); spin(); }
+  });
+  $('pwUpdate').addEventListener('click', () => {
+    const list = parseList(ta.value);
+    if (list.length < 2) { note('Please enter at least 2 entries.'); return; }
+    setEntries(list); note('Wheel updated.');
+  });
+  ta.addEventListener('input', () => { const list = parseList(ta.value); if (list.length >= 2 && !spinning) { entries = list; draw(); renderChips(); updateHash(); } });
+  $('pwShuffle').addEventListener('click', () => {
+    const a = entries.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = randInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+    setEntries(a);
+  });
+  $('pwFile').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const text = await f.text();
+    // first column of each row; strip quotes; skip a header row named like "name"
+    let list = text.split(/\r?\n/).map((l) => l.split(/[,;\t]/)[0].replace(/^"|"$/g, '').trim()).filter(Boolean);
+    if (list.length && /^(name|names|entry|entries|participant|username)$/i.test(list[0])) list = list.slice(1);
+    if (list.length < 2) { note('Could not find at least 2 entries in that file.'); return; }
+    setEntries(list); note(`Imported ${list.length} entries from ${f.name}.`);
+    e.target.value = '';
+  });
+  $('pwShare').addEventListener('click', async () => {
+    updateHash();
+    try { await navigator.clipboard.writeText(location.href); note('Link copied. Anyone who opens it gets this exact wheel.'); }
+    catch { note(location.href); }
+  });
+  $('pwSound').addEventListener('click', (e) => {
+    soundOn = !soundOn; e.currentTarget.textContent = soundOn ? '🔊 Sound on' : '🔇 Sound off';
+    e.currentTarget.setAttribute('aria-pressed', String(soundOn));
+  });
+  $('pwFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen(); else card.requestFullscreen?.();
+  });
+  document.addEventListener('fullscreenchange', () => {
+    $('pwFull').textContent = document.fullscreenElement ? '✕ Exit fullscreen' : '⛶ Fullscreen';
+    size();
+  });
+  $('pwCopyWinners').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(winners.join('\n')); note('Winners copied.'); } catch {}
+  });
+  $('pwClearWinners').addEventListener('click', () => { winners.length = 0; renderWinners(); });
+
+  if (mode === 'numbers') {
+    const fill = (a, b) => {
+      a = Math.trunc(a); b = Math.trunc(b);
+      if (!Number.isFinite(a) || !Number.isFinite(b) || b <= a) { note('"To" must be bigger than "From".'); return; }
+      if (b - a > 999) { note('Up to 1,000 numbers at a time.'); return; }
+      $('pwFrom').value = a; $('pwTo').value = b;
+      setEntries(Array.from({ length: b - a + 1 }, (_, i) => String(a + i)));
+    };
+    $('pwFillNumbers').addEventListener('click', () => fill(+$('pwFrom').value, +$('pwTo').value));
+    card.querySelectorAll('[data-range]').forEach((btn) => btn.addEventListener('click', () => {
+      const [a, b] = btn.dataset.range.split('-').map(Number); fill(a, b);
+    }));
+  }
+  if (mode === 'letters') {
+    card.querySelectorAll('[data-letters]').forEach((btn) => btn.addEventListener('click', () => setEntries(btn.dataset.letters.split(''))));
+  }
+  if (mode === 'teams') {
+    $('pwMakeTeams').addEventListener('click', () => {
+      const k = Math.max(2, Math.min(20, parseInt($('pwTeamCount').value, 10) || 2));
+      if (entries.length < k) { note(`You need at least ${k} names for ${k} teams.`); return; }
+      const a = entries.slice();
+      for (let i = a.length - 1; i > 0; i--) { const j = randInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+      const teams = Array.from({ length: k }, () => []);
+      a.forEach((name, i) => teams[i % k].push(name));
+      $('pwTeams').replaceChildren(...teams.map((t, i) => {
+        const d = document.createElement('div'); d.className = 'pw-team';
+        const h = document.createElement('strong'); h.textContent = `Team ${i + 1} (${t.length})`;
+        const ul = document.createElement('ul');
+        t.forEach((n) => { const li = document.createElement('li'); li.textContent = n; ul.append(li); });
+        d.append(h, ul); return d;
+      }));
+      confetti();
+    });
+  }
+
+  // init
+  const initial = fromHash() || entries;
+  ta.value = initial.join('\n');
+  entries = initial;
+  renderChips();
+  window.addEventListener('resize', size);
+  size();
+})();
+</script>

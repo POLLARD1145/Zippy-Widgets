@@ -1,0 +1,40 @@
+---
+import WheelToolPage from '@components/WheelToolPage.astro';
+
+const faqs = [
+  { q: 'How do I pick a random giveaway winner?', a: 'Paste every eligible entrant (for example, usernames from your comments), one per line, or import a CSV. Press Spin. To draw several prizes, set "Winners per spin" and each winner is removed so nobody wins twice.' },
+  { q: 'Can I give some people more entries?', a: 'Yes. Add a name once per entry they earned. Someone listed three times has three times the chance.' },
+  { q: 'How do I prove the draw was fair?', a: 'Spin live on stream or screen-record the draw. Before spinning, press "Copy wheel link" and share it so everyone can see the full entry list. The result is picked with a cryptographic random number generator.' },
+  { q: 'Can I import Instagram or YouTube comments?', a: 'Export or copy the commenter usernames into a spreadsheet, save it as CSV, and import it. The first column is used as the entry list, and a "name" or "username" header row is skipped automatically.' },
+  { q: 'Is it free?', a: 'Yes, completely free with no sign-up, no entry limit and no watermark.' },
+];
+---
+
+<WheelToolPage
+  slug="giveaway-winner-picker"
+  title="Giveaway Winner Picker Wheel: Random Raffle & Contest Draw"
+  description="Pick random giveaway, raffle and contest winners with a fair spinning wheel. Import entrants from CSV, draw multiple winners, no duplicates. Free."
+  name="Giveaway Winner Picker"
+  h1="Giveaway Winner Picker: Spin to Draw a Random Winner"
+  intro="Paste your entrants, spin, and draw a provably random winner live. It's perfect for Instagram, TikTok and YouTube giveaways, raffles and contests."
+  icon="🏆"
+  entries={['@entrant_one', '@entrant_two', '@entrant_three', '@entrant_four', '@entrant_five', '@entrant_six']}
+  removeWinnerDefault={true}
+  faqs={faqs}
+>
+  <h2>How to run a fair giveaway draw</h2>
+  <ol>
+    <li>Collect every eligible entrant: comment usernames, form responses or ticket holders.</li>
+    <li>Paste them in (one per line) or import a CSV. Duplicate entries count as extra chances.</li>
+    <li>Set <strong>Winners per spin</strong> to the number of prizes.</li>
+    <li>Press <strong>Fullscreen</strong> and spin live for your audience. Winners are listed below the wheel, ready to copy.</li>
+  </ol>
+  <h3>Why use a wheel for giveaways?</h3>
+  <p>A visible spin is more trustworthy than a hidden "random" pick, and it makes the announcement a moment your followers actually watch. The result is chosen by your browser's cryptographic random number generator, so the outcome can't be influenced.</p>
+  <h3>Tips for social media giveaways</h3>
+  <ul>
+    <li>Remove duplicate comments if your rules say "one entry per person".</li>
+    <li>Screen-record the spin and post it as proof.</li>
+    <li>Draw one or two backup winners in case someone doesn't reply.</li>
+  </ul>
+</WheelToolPage>

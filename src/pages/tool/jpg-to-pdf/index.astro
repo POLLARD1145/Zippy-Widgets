@@ -7,6 +7,8 @@ import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
 const title = 'JPG to PDF Converter — Convert Images to PDF Free, No Sign-up';
 const description = 'Convert JPG, PNG and WebP images to a single PDF file online. Choose page size, orientation and margins. Free, no limits, no upload — works 100% in your browser.';
 const canonical = 'https://zippywidgets.online/tool/jpg-to-pdf/';
+import RelatedGuide from '@components/RelatedGuide.astro';
+import ToolHero from '@components/ToolHero.astro';
 ---
 
 <Layout title={title} description={description} canonical={canonical}>
@@ -61,15 +63,7 @@ const canonical = 'https://zippywidgets.online/tool/jpg-to-pdf/';
   <Nav />
 
   <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <a class="back-btn" href="/">← Back to all tools</a>
-
-    <div class="tool-header">
-      <span class="icon">🖼️</span>
-      <div>
-        <h1>JPG to PDF Converter — Images to PDF in Your Browser</h1>
-        <p>Turn JPG, PNG and WebP images into a single PDF file. Reorder pages, pick page size and orientation, set margins, and download instantly. No upload, no sign-up.</p>
-      </div>
-    </div>
+    <ToolHero name={`JPG to PDF`} icon={`🖼️`} h1={`JPG to PDF Converter — Images to PDF in Your Browser`} intro={`Turn JPG, PNG and WebP images into a single PDF file. Reorder pages, pick page size and orientation, set margins, and download instantly. No upload, no sign-up.`} />
 
     <div class="card">
       <div class="drop-zone" id="dropZone">
@@ -177,6 +171,7 @@ const canonical = 'https://zippywidgets.online/tool/jpg-to-pdf/';
         Learn more about managing PDFs in our guides: <a href="/blog/complete-guide-to-online-pdf-management/" style="color:var(--accent);">Complete Guide to Online PDF Management</a>, <a href="/blog/jpg-to-pdf-converter-free-online/" style="color:var(--accent);">JPG to PDF Converter Guide</a>, <a href="/tool/pdf-merger/" style="color:var(--accent);">PDF Merger</a>, and <a href="/tool/pdf-page-editor/" style="color:var(--accent);">PDF Page Editor</a>.
       </p>
     </section>
+    <RelatedGuide slugs={['jpg-to-pdf-converter-free-online']} />
   </main>
 
   <Footer />

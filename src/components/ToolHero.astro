@@ -1,0 +1,30 @@
+---
+/** Tool page header: visible breadcrumbs, icon, H1, intro, trust badges and editorial byline. */
+export interface Props {
+  name: string;
+  h1: string;
+  intro: string;
+  icon?: string;
+  updated?: string; // ISO date
+  badges?: string[];
+}
+const {
+  name, h1, intro, icon = '🧰', updated,
+  badges = ['✓ 100% free', '🔒 Runs on your device', '⚡ No sign-up', '📱 Works on mobile'],
+} = Astro.props;
+const updatedLabel = updated && new Date(updated + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<nav class="zw-crumbs" aria-label="Breadcrumb">
+  <a href="/">Home</a><span aria-hidden="true">›</span>
+  <a href="/tool/">Tools</a><span aria-hidden="true">›</span>
+  <span aria-current="page">{name}</span>
+</nav>
+<header class="tool-header">
+  <span class="icon" aria-hidden="true">{icon}</span>
+  <div>
+    <h1 set:html={h1} />
+    <p set:html={intro} />
+    <div class="zw-trust">{badges.map((b) => <span>{b}</span>)}</div>
+    <p class="zw-byline">By the <a href="/about/">ZippyWidgets Editorial Team</a>{updated && <> · Updated <time datetime={updated}>{updatedLabel}</time></>}</p>
+  </div>
+</header>

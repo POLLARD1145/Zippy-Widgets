@@ -11,6 +11,8 @@ const title = 'Free Image Compressor — Reduce JPG, PNG, WebP Online';
 const description = 'Shrink JPG, PNG and WebP file sizes in your browser. No upload, no watermark, no sign-up. Preview before downloading.';
 const canonical = 'https://zippywidgets.online/tool/image-compressor/';
 const updated = '2026-07-17';
+import RelatedGuide from '@components/RelatedGuide.astro';
+import ToolHero from '@components/ToolHero.astro';
 ---
 
 <Layout title={title} description={description} canonical={canonical}>
@@ -80,15 +82,7 @@ const updated = '2026-07-17';
   }
   </script>
 <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <a class="back-btn" href="/">← Back to all tools</a>
-
-    <div class="tool-header">
-      <span class="icon">🖼️</span>
-      <div>
-        <h1>Free Image Compressor — Reduce JPG, PNG & WebP Size</h1>
-        <p>Compress and convert images online with no file size limits, no watermarks, and no sign-up. Adjust quality and download smaller images instantly.</p>
-      </div>
-    </div>
+    <ToolHero updated={updated} name={`Image Compressor`} icon={`🖼️`} h1={`Free Image Compressor — Reduce JPG, PNG & WebP Size`} intro={`Compress and convert images online with no file size limits, no watermarks, and no sign-up. Adjust quality and download smaller images instantly.`} />
 
     <AiAnswer
       tool="Image Compressor"
@@ -219,6 +213,7 @@ const updated = '2026-07-17';
     </section>
 
     <LastUpdated date={updated} />
+    <RelatedGuide slugs={['compress-images-online-free-no-signup']} />
   </main>
 
   <Footer />

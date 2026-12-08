@@ -3,181 +3,127 @@ import Layout from '@layouts/Layout.astro';
 import Nav from '@components/Nav.astro';
 import Footer from '@components/Footer.astro';
 import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
-import { tools } from '@data/tools.ts';
+import { catalog, allCatalogItems } from '@data/catalog.ts';
 
-const title = 'All Free Online Tools | ZippyWidgets';
-const description = 'Browse every free ZippyWidgets tool in one place — PDF merger, image compressor, QR code generator, word counter, password generator, and more. No sign-up.';
+const title = `All Free Online Tools: Directory of ${allCatalogItems.length} Browser Tools`;
+const description = 'Every free ZippyWidgets tool in one place: age-in-days calculators, picker wheels, Instagram bio fonts, PDF and image tools, QR codes and more. No sign-up.';
+const canonical = 'https://zippywidgets.online/tool/';
 
-// Optional grouping: only rendered if your tool objects actually define a `category` field.
-const categories = [...new Set(tools.map((t: any) => t.category).filter(Boolean))] as string[];
-
-const toolsJson = JSON.stringify(
-  tools.map((t: any) => ({
-    name: t.name,
-    description: t.description,
-    href: t.href,
-    category: t.category ?? null,
-  }))
-);
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'ZippyWidgets free online tools',
+  numberOfItems: allCatalogItems.length,
+  itemListElement: allCatalogItems.map((t, i) => ({
+    '@type': 'ListItem', position: i + 1, name: t.name, url: `https://zippywidgets.online${t.href}`,
+  })),
+};
 ---
-<Layout title={title} description={description}>
+<Layout title={title} description={description} canonical={canonical}>
   <Fragment slot="head">
-    <meta name="robots" content="noindex, nofollow" />
     <BreadcrumbSchema items={[
       { name: 'Home', item: 'https://zippywidgets.online/' },
-      { name: 'Tools', item: 'https://zippywidgets.online/tool/' },
+      { name: 'Tools', item: canonical },
     ]} />
+    <script type="application/ld+json" set:html={JSON.stringify(itemList)} />
   </Fragment>
   <Nav />
 
-  <main class="flex flex-col items-center w-full">
-    <div class="max-w-7xl w-full px-4 sm:px-6 lg:px-8">
+  <main class="td">
+    <section class="td-hero">
+      <nav class="zw-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">Tools</span></nav>
+      <h1>All tools</h1>
+      <p>{allCatalogItems.length} free tools that run entirely in your browser. No accounts, no uploads, no limits.</p>
+      <div class="td-search">
+        <label for="toolSearch" class="sr-only">Search tools</label>
+        <input id="toolSearch" type="search" autocomplete="off" placeholder="Search tools… e.g. wheel, pdf, birthday" />
+      </div>
+      <nav class="td-jump" aria-label="Tool categories">
+        {catalog.map((g) => <a href={`#${g.id}`}>{g.name}</a>)}
+      </nav>
+    </section>
 
-      <section class="hero py-8 md:py-12 lg:py-16">
-        <h1>All <span class="gradient-text">Tools.</span></h1>
-        <p class="hero-sub">Every ZippyWidgets tool, in one place. No sign-up, no clutter — just pick one and go.</p>
+    <p id="emptyState" class="td-empty" hidden>No tools match your search. Try another word, like “spin” or “pdf”.</p>
 
-        <div style="max-width:480px;margin:1.5rem auto 0;">
-          <label for="toolSearch" class="sr-only">Search tools</label>
-          <input
-            id="toolSearch"
-            type="text"
-            autocomplete="off"
-            placeholder="Search tools…"
-            class="w-full bg-surface2 border border-border rounded-lg px-4 py-3 text-text placeholder:text-muted focus:outline-none focus:ring-2"
-            style="font-size:0.95rem;"
-          />
+    {catalog.map((g) => (
+      <section class="td-group" id={g.id} data-group>
+        <div class="td-group-head">
+          <h2>{g.name}</h2>
+          <p>{g.blurb}</p>
         </div>
-
-        {categories.length > 0 && (
-          <div id="categoryFilters" class="flex flex-wrap justify-center gap-2" style="margin-top:1rem;">
-            <button type="button" class="filter-chip is-active" data-category="all">All</button>
-            {categories.map((cat) => (
-              <button type="button" class="filter-chip" data-category={cat}>{cat}</button>
-            ))}
-          </div>
-        )}
+        <ul class="td-grid">
+          {g.items.map((t) => (
+            <li data-search={`${t.name} ${t.short} ${g.name}`.toLowerCase()}>
+              <a href={t.href}>
+                <span class="td-ic" aria-hidden="true">{t.icon}</span>
+                <span class="td-tx"><strong>{t.name}</strong><small>{t.short}</small></span>
+                <span class="td-go" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
+    ))}
 
-      <p id="emptyState" class="text-center text-muted" style="display:none;padding:2rem 0;">
-        No tools match your search. Try a different keyword.
-      </p>
-
-      <section
-        class="tools-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6 py-6 md:py-8 lg:py-10"
-        id="toolsGrid"
-      >
-        {tools.map((tool: any) => (
-          <a
-            class="tool-card"
-            href={tool.href}
-            data-name={tool.name.toLowerCase()}
-            data-desc={tool.description.toLowerCase()}
-            data-category={tool.category ?? 'all'}
-          >
-            <div class="icon">{tool.icon}</div>
-            <div>
-              <h3>{tool.name}</h3>
-              <p>{tool.description}</p>
-              <span class="btn-open">{tool.cta}</span>
-            </div>
-          </a>
-        ))}
-      </section>
-
-    </div>
-
-    <div class="ad-slot" id="adSlot">
-      <ins class="adsbygoogle"
-           style="display:block"
-           data-ad-client="ca-pub-6884221059402072"
-           data-ad-slot="auto"
-           data-ad-format="auto"
-           data-full-width-responsive="true"></ins>
-    </div>
-    <script is:inline>
-      (function(){
-        var slot = document.getElementById('adSlot');
-        var obs = new IntersectionObserver(function(entries){
-          if(entries[0].isIntersecting){
-            (adsbygoogle = window.adsbygoogle || []).push({});
-            obs.disconnect();
-          }
-        }, { rootMargin: '200px' });
-        obs.observe(slot);
-      })();
-    </script>
+    <section class="td-group">
+      <div class="td-group-head">
+        <h2>Games</h2>
+        <p>Free daily puzzles and quick browser games. No login, no download.</p>
+      </div>
+      <ul class="td-grid">
+        <li data-search="games hub puzzles word sudoku"><a href="/game/"><span class="td-ic" aria-hidden="true">🎮</span><span class="td-tx"><strong>Games Hub</strong><small>Word puzzles, sudoku, quizzes and more</small></span><span class="td-go" aria-hidden="true">→</span></a></li>
+      </ul>
+    </section>
   </main>
 
   <Footer />
 
   <style>
-    .filter-chip {
-      font-size: .8rem;
-      font-weight: 600;
-      padding: .4rem 1rem;
-      border-radius: 9999px;
-      border: 1px solid var(--border);
-      background: var(--surface2);
-      color: var(--muted);
-      cursor: pointer;
-      transition: background .15s ease, color .15s ease, border-color .15s ease;
-    }
-    .filter-chip:hover {
-      background: var(--surface);
-      color: var(--text);
-    }
-    .filter-chip.is-active {
-      background: var(--accent);
-      color: var(--bg);
-      border-color: var(--accent);
-    }
+    .td { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.25rem 3.5rem; }
+    .td-hero h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; letter-spacing: -.03em; margin-top: .8rem; }
+    .td-hero > p { color: var(--muted); font-size: 1.05rem; margin-top: .4rem; }
+    .td-search { margin-top: 1.4rem; max-width: 520px; }
+    .td-search input { width: 100%; padding: .85rem 1rem; font-size: 1rem; }
+    .td-jump { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1rem; }
+    .td-jump a { font-size: .8rem; font-weight: 600; padding: .35rem .8rem; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .td-jump a:hover { border-color: var(--accent); color: var(--accent); }
+    .td-empty { color: var(--muted); padding: 2rem 0; }
+    .td-group { margin-top: 2.6rem; scroll-margin-top: 80px; }
+    .td-group-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .3rem 1rem; margin-bottom: .9rem; }
+    .td-group-head h2 { font-size: 1.3rem; font-weight: 800; }
+    .td-group-head p { color: var(--muted); font-size: .9rem; }
+    .td-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .7rem; }
+    .td-grid a { display: flex; align-items: center; gap: .8rem; padding: .85rem 1rem; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: inherit; transition: border-color .15s, transform .15s; }
+    .td-grid a:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .td-ic { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: var(--surface2); font-size: 1.25rem; font-weight: 700; }
+    .td-tx { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .td-tx strong { font-size: .93rem; }
+    .td-tx small { color: var(--muted); font-size: .8rem; }
+    .td-go { color: var(--muted); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   </style>
 
-  <script is:inline define:vars={{ toolsJson }}>
+  <script is:inline>
     (function () {
-      const searchInput = document.getElementById('toolSearch');
-      const grid = document.getElementById('toolsGrid');
-      const emptyState = document.getElementById('emptyState');
-      const cards = Array.from(grid.querySelectorAll('.tool-card'));
-      const filterButtons = Array.from(document.querySelectorAll('.filter-chip'));
-
-      let activeCategory = 'all';
-
-      function applyFilters() {
-        const query = searchInput.value.trim().toLowerCase();
-        let visibleCount = 0;
-
-        cards.forEach((card) => {
-          const matchesQuery =
-            !query ||
-            card.dataset.name.includes(query) ||
-            card.dataset.desc.includes(query);
-          const matchesCategory =
-            activeCategory === 'all' || card.dataset.category === activeCategory;
-
-          const visible = matchesQuery && matchesCategory;
-          card.style.display = visible ? '' : 'none';
-          if (visible) visibleCount++;
+      var input = document.getElementById('toolSearch');
+      var groups = Array.prototype.slice.call(document.querySelectorAll('.td-group'));
+      var empty = document.getElementById('emptyState');
+      function apply() {
+        var q = input.value.trim().toLowerCase();
+        var total = 0;
+        groups.forEach(function (g) {
+          var shown = 0;
+          g.querySelectorAll('li').forEach(function (li) {
+            var ok = !q || li.dataset.search.indexOf(q) !== -1;
+            li.hidden = !ok; if (ok) shown++;
+          });
+          g.hidden = shown === 0; total += shown;
         });
-
-        emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+        empty.hidden = total !== 0;
       }
-
-      let debounceTimer;
-      searchInput.addEventListener('input', () => {
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(applyFilters, 100);
-      });
-
-      filterButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          filterButtons.forEach((b) => b.classList.remove('is-active'));
-          btn.classList.add('is-active');
-          activeCategory = btn.dataset.category;
-          applyFilters();
-        });
-      });
+      input.addEventListener('input', apply);
+      var q = new URLSearchParams(location.search).get('q');
+      if (q) { input.value = q; apply(); }
     })();
   </script>
 </Layout>

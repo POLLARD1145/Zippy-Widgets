@@ -5,9 +5,11 @@ import Footer from '@components/Footer.astro';
 import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
 import RatingWidget from '@components/RatingWidget.astro';
 
-const title = 'Font Generator — 30+ Copy & Paste Unicode Styles';
-const description = 'Transform regular text into unique aesthetic fonts for Instagram, TikTok, and Twitter bios. Instant preview formatting with zero script lag.';
+const title = 'Instagram Bio Fonts: Copy & Paste 30 Fancy Text Styles';
+const description = 'Turn your text into 30 fancy fonts for Instagram, TikTok and Discord bios: bold, cursive, bubble, tiny caps and more. Tap to copy, free.';
 const canonical = 'https://zippywidgets.online/tool/font-generator/';
+import RelatedGuide from '@components/RelatedGuide.astro';
+import ToolHero from '@components/ToolHero.astro';
 ---
 
 <Layout title={title} description={description} canonical={canonical}>
@@ -26,11 +28,11 @@ const canonical = 'https://zippywidgets.online/tool/font-generator/';
     "@type": "WebApplication",
     "name": "Font Generator",
     "url": "https://zippywidgets.online/tool/font-generator/",
-    "description": "Transform regular text into unique aesthetic fonts for Instagram, TikTok, and Twitter bios. Instant preview formatting with zero script lag.",
+    "description": "Transform regular text into unique aesthetic fonts for Instagram, TikTok, and Twitter bios. Every style updates instantly as you type.",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Any",
     "browserRequirements": "Requires JavaScript",
-    "featureList": "30+ Unicode font styles, instant preview, one-click copy, Instagram bio fonts, TikTok fonts, Discord fonts",
+    "featureList": "30 Unicode font styles, instant preview, one-click copy, Instagram bio fonts, TikTok fonts, Discord fonts",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
   </script>
@@ -63,15 +65,7 @@ const canonical = 'https://zippywidgets.online/tool/font-generator/';
   }
   </script>
 <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <a class="back-btn" href="/">← Back to all tools</a>
-
-    <div class="tool-header">
-      <span class="icon">✍️</span>
-      <div>
-        <h1>IG Font Generator — Instagram Bio Fonts &amp; Fancy Text</h1>
-        <p>Create copy-and-paste Instagram bio fonts, small text, cursive, aesthetic, glitch and 20+ Unicode styles for Instagram, TikTok, Discord and X.</p>
-      </div>
-    </div>
+    <ToolHero updated="2026-12-08" name={`Font Generator`} icon={`✍️`} h1={`Instagram Bio Fonts: Copy &amp; Paste Fancy Text`} intro={`Type your name or bio and get 30 copy-and-paste font styles (bold, cursive, bubble, tiny caps, aesthetic and more) for Instagram, TikTok, Discord and X.`} />
 
     <div class="card">
       <input type="text" id="fontInput" placeholder="Type your text here…" oninput="updateFonts()" />
@@ -123,7 +117,7 @@ const canonical = 'https://zippywidgets.online/tool/font-generator/';
           <li><strong>Bold Sans</strong> — clean and professional, the safest choice for brand and business bios.</li>
           <li><strong>Script / Cursive</strong> — elegant and feminine, popular with lifestyle and beauty creators.</li>
           <li><strong>Tiny Caps</strong> — subtle small-caps style, great for minimalist or professional bios.</li>
-          <li><strong>Aesthetic Spaced</strong> — the classic spaced-out letter look used in Instagram bios since the 2010s.</li>
+          <li><strong>Aesthetic Spaced</strong> — the classic spaced-out letter look popular in Instagram bios.</li>
           <li><strong>Double-Struck</strong> — outlined style popular in gaming and tech communities.</li>
         </ul>
         <h3 style="font-size:.95rem;font-weight:700;color:var(--text);margin-top:.25rem;">How to Change Your Instagram Bio Font</h3>
@@ -133,7 +127,7 @@ const canonical = 'https://zippywidgets.online/tool/font-generator/';
           <li>Click <strong>Copy</strong> next to your chosen style.</li>
           <li>Open Instagram → Edit Profile → Bio and paste. Done.</li>
         </ol>
-        <p>These aren't custom fonts — they're standard Unicode characters, so they display identically on Instagram, TikTok, Discord, Twitter/X, WhatsApp, and everywhere else that accepts text. No app, no plugin, no workaround required.</p>
+        <p>These aren't custom fonts — they're standard Unicode characters, so they work on Instagram, TikTok, Discord, Twitter/X, WhatsApp and almost anywhere else that accepts text. No app or plugin required. A few rare styles may show as boxes on older phones, so check your bio after pasting.</p>
       </div>
     </section>
 
@@ -167,7 +161,7 @@ const canonical = 'https://zippywidgets.online/tool/font-generator/';
       </div>
       <div class="faq-item">
         <h3>How do I change my font on Instagram bio?</h3>
-        <p>Type your text above, choose a style, click “Copy”, then paste directly into your Instagram bio editor. Instagram renders Unicode characters exactly as you see them here.</p>
+        <p>Type your text above, choose a style, click “Copy”, then paste directly into your Instagram bio editor. Instagram shows the same Unicode characters, though the exact look can vary slightly between iPhone and Android.</p>
       </div>
       <div class="faq-item">
         <h3>Do these fonts work on TikTok and Discord?</h3>
@@ -187,6 +181,7 @@ const canonical = 'https://zippywidgets.online/tool/font-generator/';
     </section>
 
     <RatingWidget toolSlug="font-generator" />
+    <RelatedGuide slugs={['unicode-fonts-for-instagram-bio']} />
   </main>
 
   <Footer />

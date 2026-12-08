@@ -1,0 +1,112 @@
+---
+/**
+ * Page shell shared by the age calculator and its long-tail variant pages.
+ * Each page passes its own SEO copy + FAQ; body content goes in the default slot.
+ */
+import Layout from '@layouts/Layout.astro';
+import Nav from '@components/Nav.astro';
+import Footer from '@components/Footer.astro';
+import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
+import ToolHero from '@components/ToolHero.astro';
+import AgeCalculator from '@components/AgeCalculator.astro';
+
+export interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  name: string;
+  h1: string;
+  intro: string;
+  icon?: string;
+  focus?: 'days' | 'seconds' | 'weeks' | 'half' | 'milestone';
+  faqs: { q: string; a: string }[];
+}
+
+const { slug, title, description, name, h1, intro, icon = '🎂', focus = 'days', faqs } = Astro.props;
+const canonical = `https://zippywidgets.online/tool/${slug}/`;
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name,
+  url: canonical,
+  description,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  featureList: 'Age in days, weeks, months, seconds; 10,000-day and billion-second milestones; half birthday; shareable result image; leap-year aware',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<Layout title={title} description={description} canonical={canonical}>
+  <Fragment slot="head">
+    <BreadcrumbSchema items={[
+      { name: 'Home', item: 'https://zippywidgets.online/' },
+      { name: 'Tools', item: 'https://zippywidgets.online/tool/' },
+      { name, item: canonical },
+    ]} />
+    <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+  <Nav />
+
+  <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+    <ToolHero updated="2026-12-08" name={name} h1={h1} intro={intro} icon={icon} />
+
+    <AgeCalculator focus={focus} />
+
+    <div class="ad-slot" id="adSlot">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-6884221059402072"
+           data-ad-slot="auto"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </div>
+    <script is:inline>
+      (function(){
+        var slot = document.getElementById('adSlot');
+        var obs = new IntersectionObserver(function(entries){
+          if(entries[0].isIntersecting){
+            (adsbygoogle = window.adsbygoogle || []).push({});
+            obs.disconnect();
+          }
+        }, { rootMargin: '200px' });
+        obs.observe(slot);
+      })();
+    </script>
+
+    <section class="card age-content" style="margin-top:1rem;">
+      <slot />
+    </section>
+
+    <section class="card age-content" style="margin-top:1rem;">
+      <h2>Frequently asked questions</h2>
+      {faqs.map((f) => (
+        <>
+          <h3>{f.q}</h3>
+          <p>{f.a}</p>
+        </>
+      ))}
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style is:global>
+  .age-content { display:flex; flex-direction:column; gap:.9rem; color:var(--muted); line-height:1.75; font-size:.92rem; }
+  .age-content h2 { font-size:1.1rem; font-weight:700; color:var(--text); }
+  .age-content h3 { font-size:.95rem; font-weight:700; color:var(--text); margin-top:.25rem; }
+  .age-content ul { padding-left:1.2rem; display:flex; flex-direction:column; gap:.4rem; list-style:disc; }
+  .age-content table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  .age-content th, .age-content td { text-align:left; padding:.45rem .6rem; border-bottom:1px solid var(--border); }
+  .age-content th { color:var(--text); }
+  .age-content a { color:var(--accent); }
+</style>

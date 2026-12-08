@@ -6,7 +6,7 @@ import AuthorBio from '@components/AuthorBio.astro';
 import { getAuthor } from '@data/authors.ts';
 import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
 
-const title = 'Free PDF Page Editor Online — Reorder, Rotate, Delete & Extract Pages';
+const title = 'Free PDF Page Editor: Reorder, Rotate & Delete Pages Online';
 const description = 'Edit PDF pages online for free. Reorder, rotate, delete, and extract pages in your browser. No upload, no sign-up, no watermark.';
 const canonical = 'https://zippywidgets.online/blog/free-pdf-page-editor-online/';
 const author = getAuthor('zippywidgets-team')!;
@@ -21,43 +21,8 @@ const updated = '2026-07-15';
       { name: 'Blog', item: 'https://zippywidgets.online/blog/' },
       { name: 'PDF Page Editor Guide', item: canonical },
     ]} />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        "headline": "Free PDF Page Editor Online — Reorder, Rotate, Delete & Extract Pages",
-        "description": "Edit PDF pages online for free. Reorder, rotate, delete, and extract pages in your browser. No upload, no sign-up, no watermark.",
-        "url": "https://zippywidgets.online/blog/free-pdf-page-editor-online/",
-        "datePublished": "2026-07-15",
-        "dateModified": "2026-07-15",
-        "author": { "@type": "Person", "@id": "https://zippywidgets.online/about/#zippywidgets-team" },
-        "publisher": { "@type": "Organization", "name": "ZippyWidgets", "logo": { "@type": "ImageObject", "url": "https://zippywidgets.online/ZippyWidgets%20Logo.png" } },
-        "mainEntityOfPage": { "@type": "WebPage", "@id": "https://zippywidgets.online/blog/free-pdf-page-editor-online/" }
-      }
-    </script>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Can I edit PDF pages online for free?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Yes. ZippyWidgets offers a free PDF page editor that runs in your browser. You can reorder, rotate, delete, and extract pages without signing up or uploading files to a server." }
-          },
-          {
-            "@type": "Question",
-            "name": "Does this tool edit text inside a PDF?",
-            "acceptedAnswer": { "@type": "Answer", "text": "No. This is a page editor, which means it changes the structure of the PDF — such as page order, rotation, and which pages are kept. It does not modify the text or images inside individual pages." }
-          },
-          {
-            "@type": "Question",
-            "name": "Is my PDF uploaded to a server?",
-            "acceptedAnswer": { "@type": "Answer", "text": "No. The PDF is processed entirely in your browser using JavaScript. It is never uploaded to a server or cloud storage." }
-          }
-        ]
-      }
-    </script>
+    <script type="application/ld+json" set:html={JSON.stringify({"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Free PDF Page Editor Online — Reorder, Rotate, Delete & Extract Pages", "description": "Edit PDF pages online for free. Reorder, rotate, delete, and extract pages in your browser. No upload, no sign-up, no watermark.", "url": "https://zippywidgets.online/blog/free-pdf-page-editor-online/", "datePublished": "2026-07-15", "dateModified": "2026-07-15", "author": {"@type": "Person", "@id": "https://zippywidgets.online/about/#zippywidgets-team"}, "publisher": {"@type": "Organization", "name": "ZippyWidgets", "logo": {"@type": "ImageObject", "url": "https://zippywidgets.online/ZippyWidgets%20Logo.png"}}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://zippywidgets.online/blog/free-pdf-page-editor-online/"}})} />
+    <script type="application/ld+json" set:html={JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I edit PDF pages online for free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. ZippyWidgets offers a free PDF page editor that runs in your browser. You can reorder, rotate, delete, and extract pages without signing up or uploading files to a server."}}, {"@type": "Question", "name": "Does this tool edit text inside a PDF?", "acceptedAnswer": {"@type": "Answer", "text": "No. This is a page editor, which means it changes the structure of the PDF — such as page order, rotation, and which pages are kept. It does not modify the text or images inside individual pages."}}, {"@type": "Question", "name": "Is my PDF uploaded to a server?", "acceptedAnswer": {"@type": "Answer", "text": "No. The PDF is processed entirely in your browser using JavaScript. It is never uploaded to a server or cloud storage."}}]})} />
   </Fragment>
   <Nav />
 

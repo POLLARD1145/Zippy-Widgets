@@ -1,0 +1,141 @@
+---
+/**
+ * Page shell shared by the picker wheel and its preset wheel pages.
+ */
+import Layout from '@layouts/Layout.astro';
+import Nav from '@components/Nav.astro';
+import Footer from '@components/Footer.astro';
+import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
+import ToolHero from '@components/ToolHero.astro';
+import RatingWidget from '@components/RatingWidget.astro';
+import PickerWheel from '@components/PickerWheel.astro';
+import RelatedGuide from '@components/RelatedGuide.astro';
+
+export interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  name: string;
+  h1: string;
+  intro: string;
+  icon?: string;
+  entries: string[];
+  mode?: 'default' | 'numbers' | 'letters' | 'teams';
+  removeWinnerDefault?: boolean;
+  faqs: { q: string; a: string }[];
+}
+
+const { slug, title, description, name, h1, intro, icon = '🎡', entries, mode = 'default', removeWinnerDefault = false, faqs } = Astro.props;
+const canonical = `https://zippywidgets.online/tool/${slug}/`;
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name,
+  url: canonical,
+  description,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires HTML5 Canvas and JavaScript',
+  featureList: 'Custom entries, cryptographically fair spin, remove winner, multiple winners, CSV import, fullscreen mode, sound and confetti, shareable wheel link',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+
+const wheels = [
+  ['random-name-picker-wheel', '🎡 Random name picker'],
+  ['giveaway-winner-picker', '🏆 Giveaway winner picker'],
+  ['yes-or-no-wheel', '✅ Yes or no wheel'],
+  ['random-number-wheel', '🔢 Random number wheel'],
+  ['random-letter-wheel', '🔤 Random letter wheel'],
+  ['what-to-eat-wheel', '🍕 What to eat wheel'],
+  ['truth-or-dare-wheel', '🎭 Truth or dare wheel'],
+  ['team-generator-wheel', '👥 Random team generator'],
+].filter(([s]) => s !== slug);
+---
+
+<Layout title={title} description={description} canonical={canonical}>
+  <Fragment slot="head">
+    <BreadcrumbSchema items={[
+      { name: 'Home', item: 'https://zippywidgets.online/' },
+      { name: 'Tools', item: 'https://zippywidgets.online/tool/' },
+      { name, item: canonical },
+    ]} />
+    <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+  <Nav />
+
+  <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+    <ToolHero updated="2026-12-08" name={name} h1={h1} intro={intro} icon={icon} />
+
+    <PickerWheel entries={entries} mode={mode} removeWinnerDefault={removeWinnerDefault} />
+
+    <nav class="card wheel-more" aria-label="More wheels">
+      <h2>More free wheels</h2>
+      <ul>
+        {wheels.map(([s, label]) => <li><a href={`/tool/${s}/`}>{label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="ad-slot" id="adSlot">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-6884221059402072"
+           data-ad-slot="auto"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </div>
+    <script is:inline>
+      (function(){
+        var slot = document.getElementById('adSlot');
+        var obs = new IntersectionObserver(function(entries){
+          if(entries[0].isIntersecting){
+            (adsbygoogle = window.adsbygoogle || []).push({});
+            obs.disconnect();
+          }
+        }, { rootMargin: '200px' });
+        obs.observe(slot);
+      })();
+    </script>
+
+    <section class="card wheel-content" style="margin-top:1rem;">
+      <slot />
+    </section>
+
+    <section class="card wheel-content" style="margin-top:1rem;">
+      <h2>Frequently asked questions</h2>
+      {faqs.map((f) => (
+        <>
+          <h3>{f.q}</h3>
+          <p>{f.a}</p>
+        </>
+      ))}
+    </section>
+
+    <RelatedGuide slugs={['random-name-picker-how-it-works']} />
+
+    <RatingWidget toolSlug={slug} />
+  </main>
+
+  <Footer />
+</Layout>
+
+<style is:global>
+  .wheel-more { margin-top:1rem; }
+  .wheel-more h2 { font-size:1rem; font-weight:700; margin-bottom:.6rem; }
+  .wheel-more ul { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:.5rem; }
+  .wheel-more a { display:inline-block; padding:.35rem .8rem; border:1px solid var(--border); border-radius:99px; background:var(--surface2); font-size:.85rem; color:var(--text); }
+  .wheel-more a:hover { border-color:var(--accent); }
+  .wheel-content { display:flex; flex-direction:column; gap:.9rem; color:var(--muted); line-height:1.75; font-size:.92rem; }
+  .wheel-content h2 { font-size:1.1rem; font-weight:700; color:var(--text); }
+  .wheel-content h3 { font-size:.95rem; font-weight:700; color:var(--text); margin-top:.25rem; }
+  .wheel-content ul, .wheel-content ol { padding-left:1.2rem; display:flex; flex-direction:column; gap:.4rem; }
+  .wheel-content ul { list-style:disc; }
+  .wheel-content ol { list-style:decimal; }
+  .wheel-content a { color:var(--accent); }
+</style>

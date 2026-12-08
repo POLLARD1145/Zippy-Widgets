@@ -4,9 +4,10 @@ import Nav from '@components/Nav.astro';
 import Footer from '@components/Footer.astro';
 import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
 
-const title = 'Wi-Fi File Transfer Online — Send Files Locally, No Cloud | ZippyWidgets';
+const title = 'Wi-Fi File Transfer Online: Send Files Locally, No Cloud';
 const description = 'Send files between phones, tablets and computers on the same Wi-Fi. Peer-to-peer, no upload, no file size limit, no sign-up.';
 const canonical = 'https://zippywidgets.online/tool/wifi-file-transfer-online/';
+import ToolHero from '@components/ToolHero.astro';
 ---
 
 <Layout title={title} description={description} canonical={canonical}>
@@ -68,15 +69,7 @@ const canonical = 'https://zippywidgets.online/tool/wifi-file-transfer-online/';
   </script>
 
 <main class="tool-page max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <a class="back-btn" href="/">← Back to all tools</a>
-
-    <div class="tool-header">
-      <span class="icon">📡</span>
-      <div>
-        <h1>File Beam — Send Files Between Devices on Same Wi-Fi</h1>
-        <p>Transfer files directly between your phone, tablet, and computer. No cloud, no upload, no sign-up — just a direct browser-to-browser connection over your local network.</p>
-      </div>
-    </div>
+    <ToolHero name={`Wi-Fi File Transfer`} icon={`📡`} h1={`File Beam — Send Files Between Devices on Same Wi-Fi`} intro={`Transfer files directly between your phone, tablet, and computer. No cloud, no upload, no sign-up — just a direct browser-to-browser connection over your local network.`} />
 
     <!-- ===== CONNECT WIZARD ===== -->
     <div class="card" id="wizardCard">

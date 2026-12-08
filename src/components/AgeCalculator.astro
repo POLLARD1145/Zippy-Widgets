@@ -1,0 +1,285 @@
+---
+/**
+ * Shared age calculator used by the age-calculator page and its long-tail variants.
+ * `focus` decides which number is shown as the big headline result.
+ */
+export interface Props {
+  focus?: 'days' | 'seconds' | 'weeks' | 'half' | 'milestone';
+}
+const { focus = 'days' } = Astro.props;
+---
+
+<div class="card age-calc" data-focus={focus}>
+  <label for="dobInput" style="color:var(--muted);font-size:.88rem;">Your date of birth</label>
+  <div class="age-input-row">
+    <input type="date" id="dobInput" />
+    <button class="btn btn-secondary" id="ageClear" type="button">Clear</button>
+  </div>
+
+  <div class="age-hero" id="ageHero" hidden>
+    <div class="age-hero-pre" id="ageHeroPre"></div>
+    <div class="age-hero-num" id="ageHeroNum"></div>
+    <div class="age-hero-sub" id="ageHeroSub"></div>
+  </div>
+
+  <div class="age-result" id="ageResult"></div>
+  <div class="birthday-msg" id="birthdayMsg"></div>
+
+  <div class="age-milestones" id="ageMilestones" hidden>
+    <h2 class="age-sub-h">Your day milestones</h2>
+    <ul id="milestoneList"></ul>
+  </div>
+
+  <div class="btn-group mt-2" id="ageShareRow" hidden>
+    <button class="btn btn-primary" id="ageShare" type="button">📸 Share my result</button>
+    <button class="btn btn-secondary" id="ageCopy" type="button">Copy as text</button>
+  </div>
+  <p class="age-note" id="ageNote"></p>
+</div>
+
+<nav class="card age-more" aria-label="More age calculators">
+  <h2 class="age-sub-h">More age calculators</h2>
+  <ul>
+    <li><a href="/tool/age-calculator/">How many days old am I?</a></li>
+    <li><a href="/tool/10000-days-old-calculator/">When am I 10,000 days old?</a></li>
+    <li><a href="/tool/how-many-seconds-old-am-i/">How many seconds old am I?</a></li>
+    <li><a href="/tool/how-many-weeks-old-am-i/">How many weeks old am I? (baby age)</a></li>
+    <li><a href="/tool/half-birthday-calculator/">Half birthday calculator</a></li>
+  </ul>
+</nav>
+
+<style is:global>
+  .age-input-row { display:flex; gap:.6rem; align-items:center; margin-top:.4rem; flex-wrap:wrap; }
+  .age-input-row input { max-width:280px; }
+  .age-hero { text-align:center; margin-top:1.4rem; padding:1.4rem 1rem; border-radius:var(--radius);
+    background:linear-gradient(135deg, rgba(51,115,240,.18), rgba(45,212,167,.12)); border:1px solid var(--border); }
+  .age-hero-pre { color:var(--muted); font-size:.95rem; }
+  .age-hero-num { font-size:clamp(2.2rem, 8vw, 3.6rem); font-weight:900; color:var(--text); line-height:1.1; margin:.2rem 0;
+    font-variant-numeric: tabular-nums; }
+  .age-hero-sub { color:var(--accent); font-weight:600; }
+  .age-sub-h { font-size:1rem; font-weight:700; margin:1.4rem 0 .6rem; }
+  .age-milestones ul, .age-more ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:.45rem; }
+  .age-milestones li { display:flex; justify-content:space-between; gap:1rem; padding:.6rem .9rem; border-radius:9px;
+    background:var(--surface2); border:1px solid var(--border); font-size:.9rem; }
+  .age-milestones li.done { opacity:.6; }
+  .age-milestones li.next { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  .age-milestones li span:first-child { white-space:nowrap; font-weight:600; color:var(--text); }
+  .age-milestones li span:last-child { color:var(--muted); text-align:right; }
+  .age-more { margin-top:1rem; }
+  .age-more h2 { margin-top:0; }
+  .age-more a { color:var(--accent); }
+  .age-note { color:var(--muted); font-size:.82rem; margin-top:.6rem; min-height:1em; }
+</style>
+
+<script is:inline>
+(() => {
+  'use strict';
+  const root = document.querySelector('.age-calc');
+  const focus = root.dataset.focus || 'days';
+  const $ = (id) => document.getElementById(id);
+  const input = $('dobInput');
+  const DAY = 864e5;
+  const MILESTONES = [1000, 5000, 10000, 15000, 20000, 25000, 30000];
+  let tick = null;
+  let last = null;
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const isoLocal = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  input.max = isoLocal(new Date());
+
+  // Parse YYYY-MM-DD as a LOCAL date (new Date('YYYY-MM-DD') is UTC and can be off by a day).
+  function parseLocal(v) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+    if (!m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return isNaN(d) ? null : d;
+  }
+  const midnight = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const daysBetween = (a, b) => Math.round((midnight(b) - midnight(a)) / DAY);
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const fmtDate = (d) => d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+  const num = (n) => Math.floor(n).toLocaleString();
+
+  // Next occurrence of month/day on or after `from` (Feb 29 -> Mar 1 in non-leap years).
+  function nextAnniversary(month, day, from) {
+    for (let y = from.getFullYear(); y < from.getFullYear() + 9; y++) {
+      let d = new Date(y, month, day);
+      if (d.getMonth() !== month) d = new Date(y, month + 1, 1);
+      if (d >= midnight(from)) return d;
+    }
+  }
+
+  function compute(dob, now) {
+    let years = now.getFullYear() - dob.getFullYear();
+    let months = now.getMonth() - dob.getMonth();
+    let days = now.getDate() - dob.getDate();
+    if (days < 0) { months--; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+    if (months < 0) { years--; months += 12; }
+    const totalDays = daysBetween(dob, now);
+    const nextBday = nextAnniversary(dob.getMonth(), dob.getDate(), now);
+    const isBirthday = daysBetween(now, nextBday) === 0;
+    const halfMonth = (dob.getMonth() + 6) % 12;
+    const nextHalf = nextAnniversary(halfMonth, dob.getDate(), now);
+    const secondsAlive = (now - dob) / 1000;
+    const billionDate = new Date(dob.getTime() + 1e9 * 1000);
+    const nextMilestone = MILESTONES.find((m) => m > totalDays);
+    return { years, months, days, totalDays, totalWeeks: Math.floor(totalDays / 7), weeksRem: totalDays % 7,
+      totalMonths: years * 12 + months, nextBday, isBirthday, nextHalf, secondsAlive, billionDate, nextMilestone };
+  }
+
+  function hero(r, now) {
+    const nm = r.nextMilestone;
+    switch (focus) {
+      case 'seconds':
+        return ['You have been alive for about', `${num(r.secondsAlive)} seconds`,
+          r.billionDate > now ? `You turn 1 billion seconds old on ${fmtDate(r.billionDate)}`
+                              : `You passed 1 billion seconds on ${fmtDate(r.billionDate)}`];
+      case 'weeks':
+        return ['You are', `${num(r.totalWeeks)} weeks${r.weeksRem ? ` and ${r.weeksRem} day${r.weeksRem > 1 ? 's' : ''}` : ''} old`,
+          `That's ${num(r.totalMonths)} months, or ${num(r.totalDays)} days`];
+      case 'half': {
+        const d = daysBetween(now, r.nextHalf);
+        return ['Your next half birthday is', fmtDate(r.nextHalf),
+          d === 0 ? '🎉 It\'s today! Happy half birthday!' : `${d} day${d > 1 ? 's' : ''} from today · you'll be ${r.years + (r.months >= 6 ? 1 : 0)}½`];
+      }
+      case 'milestone': {
+        if (!nm) return ['You are', `${num(r.totalDays)} days old`, 'You have passed every big day milestone. Legendary.'];
+        const date = addDays(last, nm);
+        const away = daysBetween(now, date);
+        return [`Your ${num(nm)}-day birthday is`, fmtDate(date), `${num(away)} days from today · you are ${num(r.totalDays)} days old now`];
+      }
+      default:
+        return ['You are', `${num(r.totalDays)} days old`,
+          nm ? `Your ${num(nm)}-day milestone is on ${fmtDate(addDays(last, nm))}` : `${r.years} years, ${r.months} months, ${r.days} days`];
+    }
+  }
+
+  function renderRows(r, now) {
+    const rows = [
+      ['Age', `${r.years} years, ${r.months} months, ${r.days} days`],
+      ['Total days lived', `${num(r.totalDays)} days`],
+      ['Total weeks', `${num(r.totalWeeks)} weeks`],
+      ['Total months', `${num(r.totalMonths)} months`],
+      ['Total hours (approx.)', `${num(r.secondsAlive / 3600)} hours`],
+      ['Next birthday', r.isBirthday ? '🎉 Today!' : `${fmtDate(r.nextBday)} (${daysBetween(now, r.nextBday)} days)`],
+      ['Next half birthday', fmtDate(r.nextHalf)],
+      ['1 billion seconds old', fmtDate(r.billionDate)],
+    ];
+    $('ageResult').replaceChildren(...rows.map(([l, v]) => {
+      const row = document.createElement('div'); row.className = 'age-row';
+      const a = document.createElement('span'); a.className = 'age-lbl'; a.textContent = l;
+      const b = document.createElement('span'); b.className = 'age-val'; b.textContent = v;
+      row.append(a, b); return row;
+    }));
+  }
+
+  function renderMilestones(r, now) {
+    const list = $('milestoneList');
+    list.replaceChildren(...MILESTONES.map((m) => {
+      const date = addDays(last, m);
+      const li = document.createElement('li');
+      const done = m <= r.totalDays;
+      if (done) li.className = 'done';
+      if (m === r.nextMilestone) li.className = 'next';
+      const a = document.createElement('span'); a.textContent = `${done ? '✓ ' : ''}${num(m)} days`;
+      const away = daysBetween(now, date);
+      const b = document.createElement('span');
+      b.textContent = done ? fmtDate(date) : `${fmtDate(date)} · in ${num(away)} days`;
+      li.append(a, b); return li;
+    }));
+    $('ageMilestones').hidden = false;
+  }
+
+  function calculate() {
+    const dob = parseLocal(input.value);
+    clearInterval(tick);
+    if (!dob) { reset(false); return; }
+    const now = new Date();
+    if (dob > now) { $('ageNote').textContent = 'Date of birth cannot be in the future.'; return; }
+    $('ageNote').textContent = '';
+    last = dob;
+    const r = compute(dob, now);
+    const [pre, big, sub] = hero(r, now);
+    $('ageHeroPre').textContent = pre; $('ageHeroNum').textContent = big; $('ageHeroSub').textContent = sub;
+    $('ageHero').hidden = false;
+    renderRows(r, now);
+    renderMilestones(r, now);
+    $('birthdayMsg').textContent = r.isBirthday ? '🎂 Happy Birthday! 🎉' : '';
+    $('ageShareRow').hidden = false;
+    if (focus === 'seconds') {
+      tick = setInterval(() => { $('ageHeroNum').textContent = `${num((Date.now() - dob) / 1000)} seconds`; }, 1000);
+    }
+    history.replaceState(null, '', '#dob=' + input.value);
+  }
+
+  function reset(clearInput = true) {
+    if (clearInput) input.value = '';
+    clearInterval(tick);
+    ['ageHero', 'ageMilestones', 'ageShareRow'].forEach((id) => { $(id).hidden = true; });
+    $('ageResult').replaceChildren(); $('birthdayMsg').textContent = ''; $('ageNote').textContent = '';
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  function shareText() {
+    const r = compute(last, new Date());
+    const [pre, big, sub] = hero(r, new Date());
+    return `${pre} ${big}! ${sub}. Find yours: ${location.origin}${location.pathname}`;
+  }
+
+  // Draw a 1080x1080 share image. No date of birth is written on it.
+  function shareImage() {
+    const r = compute(last, new Date());
+    const [pre, big, sub] = hero(r, new Date());
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1080;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 1080, 1080);
+    grad.addColorStop(0, '#1b1440'); grad.addColorStop(1, '#0b3550');
+    g.fillStyle = grad; g.fillRect(0, 0, 1080, 1080);
+    g.textAlign = 'center'; g.fillStyle = '#ffffff';
+    g.font = '120px system-ui, sans-serif'; g.fillText('🎂', 540, 260);
+    g.font = '600 48px system-ui, sans-serif'; g.fillStyle = '#b9b3ff'; g.fillText(pre, 540, 400);
+    let size = 120; g.font = `900 ${size}px system-ui, sans-serif`;
+    while (g.measureText(big).width > 960 && size > 50) { size -= 6; g.font = `900 ${size}px system-ui, sans-serif`; }
+    g.fillStyle = '#ffffff'; g.fillText(big, 540, 560);
+    g.font = '500 38px system-ui, sans-serif'; g.fillStyle = '#7dd3fc';
+    wrap(g, sub, 540, 680, 920, 50);
+    g.font = '600 34px system-ui, sans-serif'; g.fillStyle = '#ffffffb0';
+    g.fillText('Find yours at zippywidgets.online', 540, 980);
+    return new Promise((res) => c.toBlob(res, 'image/png'));
+  }
+  function wrap(g, text, x, y, max, lh) {
+    const words = text.split(' '); let line = '';
+    for (const w of words) {
+      const t = line ? line + ' ' + w : w;
+      if (g.measureText(t).width > max && line) { g.fillText(line, x, y); line = w; y += lh; } else line = t;
+    }
+    g.fillText(line, x, y);
+  }
+
+  $('ageShare').addEventListener('click', async () => {
+    if (!last) return;
+    const blob = await shareImage();
+    const file = new File([blob], 'my-age.png', { type: 'image/png' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text: shareText() });
+        return;
+      }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-age.png'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    $('ageNote').textContent = 'Image downloaded. Post it to your story or status!';
+  });
+  $('ageCopy').addEventListener('click', async () => {
+    if (!last) return;
+    try { await navigator.clipboard.writeText(shareText()); $('ageNote').textContent = 'Copied! Paste it anywhere.'; }
+    catch { $('ageNote').textContent = shareText(); }
+  });
+  $('ageClear').addEventListener('click', () => reset(true));
+  input.addEventListener('change', calculate);
+  input.addEventListener('input', calculate);
+
+  const m = /dob=(\d{4}-\d{2}-\d{2})/.exec(location.hash);
+  if (m) { input.value = m[1]; calculate(); }
+})();
+</script>

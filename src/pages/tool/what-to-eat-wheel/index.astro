@@ -1,0 +1,31 @@
+---
+import WheelToolPage from '@components/WheelToolPage.astro';
+
+const faqs = [
+  { q: 'How does the what to eat wheel work?', a: 'The wheel is pre-filled with popular meals. Spin it and it picks one at random. Edit the list to add your own favourites or local restaurants.' },
+  { q: 'Can I save my own food list?', a: 'Yes. Edit the entries and press "Copy wheel link". Bookmark that link or share it with your partner or flatmates, and it opens with your list every time.' },
+  { q: 'Can we veto an option?', a: 'Of course. Click the ✕ on a food chip to remove it and spin again.' },
+];
+---
+
+<WheelToolPage
+  slug="what-to-eat-wheel"
+  title="What Should I Eat? Spin the Food Decision Wheel"
+  description="Can't decide what to eat? Spin the food wheel for a random dinner or lunch idea. Add your own favourites and restaurants. Free, instant."
+  name="What to Eat Wheel"
+  h1="What Should I Eat? Food Decision Wheel"
+  intro="End the “I don't know, what do you want?” debate. Spin the wheel and let it pick dinner."
+  icon="🍕"
+  entries={['Pizza', 'Sushi', 'Burgers', 'Tacos', 'Pasta', 'Salad', 'Ramen', 'Curry', 'Chicken', 'Sandwiches', 'Stir fry', 'Breakfast for dinner']}
+  faqs={faqs}
+>
+  <h2>Make it your own food wheel</h2>
+  <p>Replace the sample meals with your go-to takeaways, the dishes you can cook this week, or the restaurants near you. Then press <strong>Copy wheel link</strong> to keep it for next time.</p>
+  <h3>Wheel ideas</h3>
+  <ul>
+    <li><strong>Takeaway wheel:</strong> your favourite local places.</li>
+    <li><strong>Meal-prep wheel:</strong> the recipes you know by heart.</li>
+    <li><strong>Date-night wheel:</strong> cuisines you both want to try.</li>
+    <li><strong>Kids' dinner wheel:</strong> let the children spin (and accept the result!).</li>
+  </ul>
+</WheelToolPage>

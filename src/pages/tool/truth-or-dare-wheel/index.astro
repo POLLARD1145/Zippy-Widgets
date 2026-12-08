@@ -1,0 +1,30 @@
+---
+import WheelToolPage from '@components/WheelToolPage.astro';
+
+const faqs = [
+  { q: 'How do you play truth or dare with the wheel?', a: 'Put the players\' names on the random name picker to choose who goes next, then spin this wheel to decide Truth or Dare. Swap the entries for your own truths and dares to let the wheel pick the exact challenge.' },
+  { q: 'Can I add my own questions and dares?', a: 'Yes. Replace the list with your own truths and dares, one per line, and spin. Tick "Remove winner after each spin" so the same challenge does not come up twice.' },
+  { q: 'Is it suitable for kids?', a: 'The default wheel only says Truth, Dare, Double Dare or Your Choice. The content is whatever you add, so you can keep it family-friendly.' },
+];
+---
+
+<WheelToolPage
+  slug="truth-or-dare-wheel"
+  title="Truth or Dare Wheel: Spin for Truth or Dare (Free Party Game)"
+  description="Spin the truth or dare wheel at parties and sleepovers. Add your own questions and dares, remove used ones, play fullscreen. Free."
+  name="Truth or Dare Wheel"
+  h1="Truth or Dare Wheel"
+  intro="Spin to decide Truth or Dare, or load your own questions and let the wheel pick the challenge."
+  icon="🎭"
+  entries={['Truth', 'Dare', 'Truth', 'Dare', 'Double Dare', 'Your Choice']}
+  faqs={faqs}
+>
+  <h2>How to play</h2>
+  <ol>
+    <li>Pick who goes first (use the <a href="/tool/random-name-picker-wheel/">name picker</a> if you like).</li>
+    <li>Spin the wheel: Truth, Dare, Double Dare, or Your Choice.</li>
+    <li>Want the wheel to choose the exact question? Replace the list with your own truths and dares.</li>
+  </ol>
+  <h3>Make your own challenge wheel</h3>
+  <p>Write one truth or dare per line, tick <strong>Remove winner after each spin</strong> so nothing repeats, then press <strong>Fullscreen</strong> and pass the phone around. Press <strong>Copy wheel link</strong> to save your custom list for the next party.</p>
+</WheelToolPage>

@@ -7,6 +7,8 @@ import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
 const title = 'Edit PDF Pages Online — Free Page Reorder & Delete Tool';
 const description = 'Rotate, delete, extract, and reorder PDF pages instantly in your web browser. Drag-and-drop simple, 100% private, no watermarks, and no login required.';
 const canonical = 'https://zippywidgets.online/tool/pdf-page-editor/';
+import RelatedGuide from '@components/RelatedGuide.astro';
+import ToolHero from '@components/ToolHero.astro';
 ---
 
 <Layout title={title} description={description} canonical={canonical}>
@@ -63,15 +65,7 @@ const canonical = 'https://zippywidgets.online/tool/pdf-page-editor/';
   </script>
 
 <main class="tool-page max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <a class="back-btn" href="/">← Back to all tools</a>
-
-    <div class="tool-header">
-      <span class="icon">📄</span>
-      <div>
-        <h1>Free PDF Page Editor — Reorder, Rotate, Delete &amp; Extract Pages</h1>
-        <p>Upload a PDF and rearrange its pages visually. Drag to reorder, rotate, delete, or extract specific pages. No sign-up, no upload — everything happens in your browser.</p>
-      </div>
-    </div>
+    <ToolHero name={`PDF Page Editor`} icon={`📄`} h1={`Free PDF Page Editor — Reorder, Rotate, Delete &amp; Extract Pages`} intro={`Upload a PDF and rearrange its pages visually. Drag to reorder, rotate, delete, or extract specific pages. No sign-up, no upload — everything happens in your browser.`} />
 
     <div class="card">
       <div class="drop-zone" id="dropZone">
@@ -175,6 +169,7 @@ const canonical = 'https://zippywidgets.online/tool/pdf-page-editor/';
         Read our <a href="/blog/free-pdf-page-editor-online/" style="color:var(--accent);">PDF Page Editor Guide</a> for step-by-step instructions, or browse our full <a href="/blog/complete-guide-to-online-pdf-management/" style="color:var(--accent);">PDF Management Guide</a>. Related tools: <a href="/tool/pdf-merger/" style="color:var(--accent);">PDF Merger</a>, <a href="/tool/jpg-to-pdf/" style="color:var(--accent);">JPG to PDF converter</a>.
       </p>
     </section>
+    <RelatedGuide slugs={['free-pdf-page-editor-online']} />
   </main>
 
   <Footer />

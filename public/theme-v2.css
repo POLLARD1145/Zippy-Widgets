@@ -1,0 +1,72 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   ZippyWidgets theme v2 — loaded after style.css. Site-wide visual refresh:
+   deeper palette, stronger type, consistent cards/buttons/inputs, and a proper
+   tool-page header (the old CSS only styled h2, so tool H1s rendered unstyled).
+   Remove this <link> in Layout.astro to roll back.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root { --grad: linear-gradient(135deg, #3373f0 0%, #5b8cff 100%); }
+[data-theme="light"] { --grad: linear-gradient(135deg, #1f5fd6 0%, #3d7bf0 100%); }
+
+body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3 { letter-spacing: -.015em; }
+.tool-header h1, .h-hero h1, .td-hero h1, .h-head h2 { font-family: var(--font-display, Inter), Inter, system-ui, sans-serif; }
+::selection { background: rgba(51,115,240,.3); }
+a { text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* ── Navbar ───────────────────────────────────────────────────────────── */
+.navbar { height: 64px; padding: 0 clamp(1rem, 3vw, 2rem); border-bottom-color: color-mix(in srgb, var(--border) 70%, transparent); }
+.nav-brand { font-size: 1.15rem; letter-spacing: -.02em; }
+.nav-pill { border-color: transparent; color: var(--muted); font-weight: 600; font-size: .88rem; padding: .45rem .85rem; }
+.nav-pill:hover { background: var(--surface2); color: var(--text); border-color: transparent; }
+.nav-pill.active { background: var(--surface2); color: var(--text); border-color: var(--border); }
+.nav-dropdown .nav-pill { border-color: transparent !important; }
+
+/* ── Tool page shell ──────────────────────────────────────────────────── */
+.tool-page { padding-top: 1.25rem; padding-bottom: 3rem; }
+.back-btn { border: none; background: none; padding: .25rem 0; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.back-btn:hover { color: var(--accent); border: none; }
+.tool-header { display: flex; align-items: flex-start; gap: 1.1rem; margin: 1rem 0 1.6rem; }
+.tool-header .icon { flex: none; width: 64px; height: 64px; display: grid; place-items: center; font-size: 2rem; border-radius: 18px;
+  background: linear-gradient(135deg, rgba(51,115,240,.18), rgba(45,212,167,.12)); border: 1px solid var(--border); }
+.tool-header h1, .tool-header h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); font-weight: 900; line-height: 1.12; letter-spacing: -.025em; color: var(--text); }
+.tool-header p { color: var(--muted); font-size: 1.02rem; line-height: 1.6; margin-top: .5rem; max-width: 46rem; }
+@media (max-width: 560px) {
+  .tool-header { flex-direction: column; gap: .8rem; }
+  .tool-header .icon { width: 54px; height: 54px; font-size: 1.7rem; border-radius: 15px; }
+}
+
+/* ── Cards, buttons, inputs ───────────────────────────────────────────── */
+.card { border-radius: var(--radius); border-color: var(--border); box-shadow: var(--shadow); }
+.btn { border-radius: 12px; font-weight: 700; padding: .7rem 1.15rem; transition: transform .15s, box-shadow .15s, background .15s, border-color .15s; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-primary { background: var(--grad); color: #fff; border: none; box-shadow: 0 8px 22px -10px rgba(51,115,240,.8); }
+.btn-primary:hover { box-shadow: 0 12px 28px -10px rgba(51,115,240,.9); }
+.btn-primary:disabled { opacity: .6; transform: none; }
+.btn-secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.btn-secondary:hover { border-color: var(--accent); }
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea, select {
+  border-radius: 12px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); }
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):focus, textarea:focus, select:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(51,115,240,.22); }
+
+/* ── Content typography inside cards ──────────────────────────────────── */
+.tool-page .card h2 { letter-spacing: -.01em; }
+.tool-page .card p, .tool-page .card li { line-height: 1.75; }
+
+/* ── Trust bar + byline (ToolHero) ────────────────────────────────────── */
+.zw-crumbs { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; font-size: .82rem; color: var(--muted); }
+.zw-crumbs a { color: var(--muted); font-weight: 600; }
+.zw-crumbs a:hover { color: var(--accent); }
+.zw-crumbs span[aria-hidden] { opacity: .5; }
+.zw-trust { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .9rem; }
+.zw-trust span { font-size: .78rem; font-weight: 600; padding: .3rem .65rem; border-radius: 99px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+.zw-byline, .tool-header .zw-byline { margin-top: .7rem; font-size: .82rem; color: var(--muted); }
+.zw-byline a { color: var(--muted); font-weight: 600; text-decoration: underline; text-decoration-color: var(--border); }
+.zw-byline a:hover { color: var(--accent); }
+
+/* ── Footer ───────────────────────────────────────────────────────────── */
+.footer { text-align: left; padding: 3.5rem 0 2rem; background: var(--surface); border-top: 1px solid var(--border); }
