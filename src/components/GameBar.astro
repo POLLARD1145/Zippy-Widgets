@@ -1,0 +1,80 @@
+---
+/**
+ * Shared top bar for every game page.
+ * - One compact row: back to games, the page's h1, How to play and Stats buttons.
+ * - A How to play dialog (opens automatically on a player's first visit).
+ * - A Stats dialog fed by /game-shell.js (played, streak, best streak, wins).
+ * The game page keeps its own logic; it reports progress with ZW.start / ZW.complete.
+ */
+import { FEATURES } from '@data/config.ts';
+
+export interface Step { icon: string; title: string; text: string; }
+export interface Props {
+  slug: string;
+  /** Plain name, used for dialogs and aria labels. */
+  name: string;
+  /** Title shown in the h1; the part in `accent` is coloured. */
+  lead?: string;
+  accent: string;
+  tail?: string;
+  steps: Step[];
+  /** Optional keyboard shortcuts shown in the help dialog. */
+  keys?: string[];
+  daily?: boolean;
+  /** Show the sound toggle (only for games with sound). */
+  sound?: boolean;
+}
+
+const { slug, name, lead = '', accent, tail = '', steps, keys = [], daily = true, sound = true } = Astro.props;
+---
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&display=swap" />
+<link rel="stylesheet" href="/game-shell.css" />
+{!FEATURES.adsEnabled && <style is:inline>.ad-slot-game{display:none !important}</style>}
+
+<div class="zw-bar" data-game={slug} data-daily={daily ? '1' : '0'}>
+  <header class="zw-top">
+    <a class="zw-brand" href="/" aria-label="ZippyWidgets home"><img src="/ZippyWidgets Logo-192.png" alt="" width="26" height="26" /><span>ZippyWidgets</span></a>
+    <a class="zw-bar-back" href="/game/"><span aria-hidden="true">←</span> <span class="zw-bar-back-text">All games</span></a>
+    <span class="zw-sp"></span>
+    {sound && <button type="button" class="zw-icon-btn" data-zw-sound aria-label="Sound on or off" title="Sound">🔊</button>}
+    <button type="button" class="zw-icon-btn" data-zw-open="help" aria-label={`How to play ${name}`} title="How to play">?</button>
+    <button type="button" class="zw-icon-btn" data-zw-open="stats" aria-label="Your stats" title="Your stats">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z"/></svg>
+    </button>
+  </header>
+  <div class="zw-bar-title">
+    <h1>{lead ? `${lead} ` : ''}<span>{accent}</span>{tail ? ` ${tail}` : ''}</h1>
+    {daily && <p class="zw-bar-sub" aria-live="off">New puzzle in <b data-zw-countdown>--:--:--</b></p>}
+  </div>
+</div>
+
+<aside class="zw-side" aria-label="Your run">
+  <h2>Your run</h2>
+  <div class="zw-side-stats" data-zw-side-stats></div>
+  <h2>Play next</h2>
+  <div data-zw-side-next></div>
+</aside>
+
+<dialog class="zw-dialog" id="zw-help" aria-labelledby="zw-help-title">
+  <form method="dialog" class="zw-dialog-close-form"><button class="zw-dialog-x" aria-label="Close">✕</button></form>
+  <h2 id="zw-help-title">How to play</h2>
+  <ol class="zw-steps">
+    {steps.map((s) => (
+      <li><span class="zw-step-icon" aria-hidden="true">{s.icon}</span><div><b>{s.title}</b><p>{s.text}</p></div></li>
+    ))}
+  </ol>
+  {keys.length > 0 && (
+    <div class="zw-keys"><b>Keyboard</b><ul>{keys.map((k) => <li set:html={k} />)}</ul></div>
+  )}
+  <form method="dialog"><button class="zw-btn zw-btn-primary zw-btn-block" autofocus>Let's play</button></form>
+</dialog>
+
+<dialog class="zw-dialog" id="zw-stats" aria-labelledby="zw-stats-title">
+  <form method="dialog" class="zw-dialog-close-form"><button class="zw-dialog-x" aria-label="Close">✕</button></form>
+  <h2 id="zw-stats-title">Your {name} stats</h2>
+  <div class="zw-stat-grid" data-zw-stats></div>
+  <p class="zw-stats-note">Saved in this browser only. No account needed.</p>
+  <div data-zw-next-slot></div>
+</dialog>
+
+<script is:inline src="/game-shell.js"></script>

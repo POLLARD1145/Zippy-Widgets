@@ -3,6 +3,7 @@ import Layout from '@layouts/Layout.astro';
 import Nav from '@components/Nav.astro';
 import Footer from '@components/Footer.astro';
 import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
+import GameBar from '@components/GameBar.astro';
 
 const title = 'Emoji Geography — Free Flag Quiz Online (No Login) | ZippyWidgets';
 const description = 'Guess the country from its flag emoji. 10 daily questions, the same quiz for every player worldwide. Free, no login, works on any phone.';
@@ -56,12 +57,16 @@ const canonical = 'https://zippywidgets.online/game/emoji-geography/';
 </script>
 
 <main>
+<GameBar slug="emoji-geography" name="Emoji Geography" lead="Emoji" accent="Geography"
+  steps={[
+    { icon: '🏳️', title: 'Name the flag', text: 'Each round has 10 flags. Pick the country from 4 choices.' },
+    { icon: '⭐', title: 'Up to 3 stars per flag', text: 'Right first time earns 3 stars. Each wrong pick costs a star.' },
+    { icon: '💡', title: 'Hints cost a star', text: 'A hint shows the continent, capital and a clue.' },
+    { icon: '📅', title: 'Same 10 flags for everyone', text: 'Compare your score with friends. A new set arrives every day.' },
+  ]}
+  keys={['<kbd>1</kbd>–<kbd>4</kbd> pick an answer', '<kbd>H</kbd> hint', '<kbd>Enter</kbd> next flag']} />
 <div class="game-page">
-
-  <div class="game-header">
-    <div class="seed-badge">🌐 Daily seed: <b id="dailySeed">—</b> · Resets midnight UTC</div>
-    <h1 class="game-title">Emoji <span>Geography</span></h1>
-  </div>
+  <span id="dailySeed" hidden></span>
 
   <!-- Progress -->
   <div class="progress-wrap" id="progressWrap">
@@ -104,11 +109,11 @@ const canonical = 'https://zippywidgets.online/game/emoji-geography/';
     <p id="resultDesc"></p>
     <div class="streak-ribbon" id="streakRibbon">🔥 Streak: <span id="streakVal">0</span> day</div>
     <div class="share-box" id="shareBox"></div>
-    <div class="review-list" id="reviewList"></div>
     <div class="btn-row">
-      <button class="btn btn-primary" id="playAgainBtn">▶ Play Again</button>
-      <button class="btn btn-secondary" id="shareBtn">📋 Copy Result</button>
+      <button class="btn btn-primary zw-share-btn" id="shareBtn">📤 Share result</button>
+      <button class="btn btn-secondary" id="playAgainBtn">🎲 Bonus round</button>
     </div>
+    <details class="eg-review"><summary>See your answers</summary><div class="review-list" id="reviewList"></div></details>
   </div>
 
 </div><!-- .game-page -->
@@ -462,14 +467,17 @@ function renderQuestion() {
     const btn = document.createElement('button');
     btn.className   = 'option-btn';
     btn.textContent = name;
+    btn.dataset.key = optionsGrid.children.length + 1;
     btn.addEventListener('click', () => onAnswer(name, btn));
     optionsGrid.appendChild(btn);
   });
 }
 
 /* ── Answer ── */
+let autoNextTimer = null;
 function onAnswer(name, btn) {
   if (answered) return;
+  if (qIdx === 0 && answers.length === 0 && playCount === 0 && window.ZW) ZW.start('emoji-geography');
   const q = questions[qIdx];
 
   if (name === q.name) {
@@ -489,6 +497,10 @@ function onAnswer(name, btn) {
     setFeedback(msgs[Math.floor(rng() * msgs.length)] + ' +' + earned + '⭐', 'good');
     updatePip(qIdx, 'correct');
     nextBtn.classList.add('visible');
+    // Correct answers move on by themselves; Next stays available to skip the wait.
+    const thisQ = qIdx;
+    clearTimeout(autoNextTimer);
+    autoNextTimer = setTimeout(() => { if (qIdx === thisQ && answered) nextBtn.click(); }, 1200);
 
   } else {
     /* Wrong */
@@ -530,6 +542,8 @@ hintBtn.addEventListener('click', () => {
 
 /* ── Next ── */
 nextBtn.addEventListener('click', () => {
+  clearTimeout(autoNextTimer);
+  if (!answered) return;
   qIdx++;
   if (qIdx >= QUESTIONS_PER_ROUND) {
     showResult();
@@ -564,7 +578,7 @@ function showResult() {
   document.getElementById('resultScore').textContent  = score + ' / ' + MAX_SCORE;
   document.getElementById('resultDesc').textContent   = desc;
   document.getElementById('streakVal').textContent    = streak;
-  document.getElementById('streakRibbon').lastChild.textContent = streak + ' day' + (streak !== 1 ? 's' : '');
+  document.getElementById('streakRibbon').lastChild.textContent = ' day' + (streak !== 1 ? 's' : '');
 
   /* Stars display */
   const totalStarsEarned = answers.reduce((a,x)=>a+x.stars,0);
@@ -599,8 +613,20 @@ function showResult() {
     reviewList.appendChild(item);
   });
 
+  document.querySelector('.game-page').classList.add('eg-finished');
+  if (window.ZW) {
+    if (playCount === 0) ZW.complete('emoji-geography', { won: pct >= .6, summary: score + '/' + MAX_SCORE });
+    ZW.decorate(resultCard, 'emoji-geography');
+  }
+  const colorOf = a => a.stars === 3 ? 'g' : a.stars > 0 ? 'y' : 'r';
+  lastShare = {
+    slug: 'emoji-geography', title: playCount === 0 ? 'Emoji Geography · Daily' : 'Emoji Geography · Bonus',
+    headline: score + ' / ' + MAX_SCORE + ' stars', sub: title,
+    grid: [answers.slice(0, 5).map(colorOf).join(''), answers.slice(5).map(colorOf).join('')],
+    text: document.getElementById('shareBox').textContent, emoji: trophy
+  };
   resultCard.classList.add('visible');
-  resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  resultCard.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 
 /* ── Streak ── */
@@ -644,11 +670,21 @@ document.getElementById('playAgainBtn').addEventListener('click', () => {
   seed = todaySeed() + playCount * 999983;
   updateSeedBadge();
   resultCard.classList.remove('visible');
+  document.querySelector('.game-page').classList.remove('eg-finished');
   buildRound();
 });
 
 /* ── Share ── */
+let lastShare = null;
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+  if (resultCard.classList.contains('visible')) return;
+  if (/^[1-4]$/.test(e.key)) { const b = optionsGrid.querySelector('[data-key="' + e.key + '"]'); if (b && !b.disabled) b.click(); }
+  else if (e.key.toLowerCase() === 'h') hintBtn.click();
+  else if (e.key === 'Enter' && answered && !(e.target.closest && e.target.closest('button, a'))) nextBtn.click();
+});
 document.getElementById('shareBtn').addEventListener('click', () => {
+  if (window.ZW && lastShare) { ZW.share(lastShare); return; }
   const text = document.getElementById('shareBox').textContent;
   if (navigator.share) {
     navigator.share({ title: 'Emoji Geography', text }).catch(() => copyFallback(text));
@@ -901,5 +937,17 @@ init();
           .game-page { padding: 1.25rem 1rem 3rem; gap: 1.15rem; }
           .option-btn { font-size: .9rem; min-height: 58px; }
         }
+
+        /* ── Redesign ── */
+        .game-page { gap: .6rem !important; padding-top: .35rem !important; }
+        .progress-track { display:none; }
+        .question-card { padding: .9rem 1rem !important; gap:.35rem !important; }
+        .flag-display { font-size: clamp(4.5rem, min(24vw, 14dvh), 7rem) !important; }
+        .option-btn { position:relative; min-height:58px !important; padding-left:2.1rem !important; }
+        .option-btn::before { content: attr(data-key); position:absolute; left:.6rem; top:50%; transform:translateY(-50%); width:1.3rem; height:1.3rem; border-radius:6px; background:var(--surface); border:1px solid var(--border); font-size:.7rem; line-height:1.2rem; color:var(--muted); }
+        .eg-finished .progress-wrap, .eg-finished .question-card, .eg-finished .options-grid, .eg-finished .hint-row, .eg-finished .feedback-bar, .eg-finished .next-btn { display:none !important; }
+        .result-card { scroll-margin-top: 84px; }
+        .eg-review { width:100%; order:10; } .eg-review summary { cursor:pointer; font-size:.82rem; font-weight:700; color:var(--accent); padding:.4rem; list-style-position:inside; } .eg-review .review-list { margin-top:.5rem; }
+        @media (hover: none) { .option-btn::before { display:none; } .option-btn { padding-left: .75rem !important; } }
   </style>
 </Layout>

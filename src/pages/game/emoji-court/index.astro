@@ -1,0 +1,425 @@
+---
+import Layout from '@layouts/Layout.astro';
+import Nav from '@components/Nav.astro';
+import Footer from '@components/Footer.astro';
+import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
+import PartyGameStyles from '@components/PartyGameStyles.astro';
+import PartyMoreGames from '@components/PartyMoreGames.astro';
+import GameBar from '@components/GameBar.astro';
+import { COURT_CASES } from '@data/emoji-court-cases';
+
+const title = 'Emoji Court: Daily Funny Verdict Game | ZippyWidgets';
+const description = 'A silly crime told in emoji every day. Read the evidence, pick guilty or not guilty, choose the sentence, then see if the Judge agrees. Free, no login.';
+const canonical = 'https://zippywidgets.online/game/emoji-court/';
+const ogImage = 'https://zippywidgets.online/og/emoji-court.jpg';
+const example = COURT_CASES[0];
+
+const faqs = [
+  { q: 'Is there a new case every day?', a: 'Yes. A new case opens at midnight UTC, and everyone in the world gets the same case on the same day, so you can compare verdicts with friends.' },
+  { q: 'How do I see how my friends voted?', a: 'After you rule, tap “Send a jury link”. When a friend opens it, they judge the same case first, and then the game shows them your verdict next to theirs.' },
+  { q: 'Do I need an account?', a: 'No. There is no sign-up. Your streak and past verdicts are saved only in your own browser.' },
+  { q: 'Is Emoji Court suitable for kids?', a: 'Yes. Every case is a light-hearted animal story with a silly sentence, written to be family-friendly.' },
+];
+---
+
+<Layout title={title} description={description} canonical={canonical} ogImage={ogImage}>
+  <Fragment slot="head">
+    <BreadcrumbSchema items={[
+      { name: 'Home', item: 'https://zippywidgets.online/' },
+      { name: 'Games', item: 'https://zippywidgets.online/game/' },
+      { name: 'Emoji Court', item: canonical },
+    ]} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'VideoGame',
+      name: 'Emoji Court',
+      description: 'A free daily game: read a silly crime told in emoji, choose guilty or not guilty and a sentence, then compare with the Judge and your friends.',
+      url: canonical,
+      image: ogImage,
+      inLanguage: 'en',
+      datePublished: '2026-12-20',
+      isAccessibleForFree: true,
+      gamePlatform: 'Web Browser',
+      genre: ['Party Game', 'Casual', 'Daily Puzzle'],
+      playMode: 'SinglePlayer',
+      publisher: { '@type': 'Organization', name: 'ZippyWidgets', url: 'https://zippywidgets.online/' },
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    })} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    })} />
+  </Fragment>
+  <PartyGameStyles />
+
+  <Nav />
+  <GameBar slug="emoji-court" name="Emoji Court" lead="Emoji" accent="Court" sound={false}
+  steps={[
+    { icon: '🔍', title: 'Read the case', text: 'A silly animal crime told in emoji, with the evidence and the defence.' },
+    { icon: '🔨', title: 'Give your verdict', text: 'Guilty or not guilty. If guilty, pick one of three sentences.' },
+    { icon: '🧑‍⚖️', title: 'Hear the ruling', text: 'The Judge reveals the real verdict. Send a jury link to see how friends vote.' },
+  ]} />
+
+  <main>
+    <div class="pg-page ec" style="--pg-grad:linear-gradient(135deg,#f59e0b,#f8717d);">
+      <header class="pg-head">
+        <div class="pg-badge">⚖️ <b id="ecCaseNo">Case #—</b> · New case at midnight UTC</div>
+        <p class="pg-sub">Read today’s case, decide guilty or not guilty, pick the sentence, then see if the Judge agrees.</p>
+      </header>
+
+      <div class="pg-stats" aria-label="Your stats">
+        <div class="pg-stat"><b id="ecPlayed">0</b><span>Cases</span></div>
+        <div class="pg-stat"><b id="ecStreak">0</b><span>Streak 🔥</span></div>
+        <div class="pg-stat"><b id="ecAgree">—</b><span>Judge agrees</span></div>
+      </div>
+
+      <div class="pg-friend pg-hidden" id="ecFriendTeaser" role="status">👀 A friend has already ruled on this case. Give your verdict to see theirs.</div>
+
+      <article class="pg-card ec-case" id="ecCase" aria-live="polite">
+        <div class="pg-step-label" id="ecArchiveLabel">Today’s case</div>
+        <div class="ec-emoji" id="ecEmoji" aria-hidden="true">⚖️</div>
+        <h2 class="ec-title" id="ecTitle">Loading today’s case…</h2>
+        <p class="ec-charge"><b id="ecDefendant"></b> <span id="ecCharge"></span></p>
+        <h3 class="ec-h3">Evidence</h3>
+        <ul class="ec-evidence" id="ecEvidence"></ul>
+        <h3 class="ec-h3">The defence says</h3>
+        <blockquote class="ec-defence" id="ecDefence"></blockquote>
+        <noscript><p>Emoji Court needs JavaScript to open today’s case.</p></noscript>
+      </article>
+
+      <section class="pg-card" id="ecVerdictStep">
+        <div class="pg-step-label">Step 1 of 2</div>
+        <h2>Your verdict</h2>
+        <div class="pg-choices two" role="group" aria-label="Verdict">
+          <button type="button" class="pg-choice big" data-verdict="guilty">🔨 Guilty</button>
+          <button type="button" class="pg-choice big" data-verdict="not-guilty">🕊️ Not guilty</button>
+        </div>
+      </section>
+
+      <section class="pg-card pg-hidden" id="ecSentenceStep">
+        <div class="pg-step-label">Step 2 of 2</div>
+        <h2>Choose the sentence</h2>
+        <div class="pg-choices" id="ecSentences" role="group" aria-label="Sentence"></div>
+      </section>
+
+      <section class="pg-card pg-result pg-hidden" id="ecResult" tabindex="-1">
+        <div class="pg-big" id="ecResultIcon">🧑‍⚖️</div>
+        <h2 id="ecResultTitle"></h2>
+        <p id="ecRuling"></p>
+        <div class="ec-compare" id="ecCompare"></div>
+        <div class="pg-friend pg-hidden" id="ecFriendResult"></div>
+        <div class="pg-btn-row">
+          <button type="button" class="pg-btn primary" id="ecSharePic">📸 Share verdict picture</button>
+          <button type="button" class="pg-btn" id="ecShareLink">🔗 Send a jury link</button>
+        </div>
+        <p class="pg-msg" id="ecShareMsg" role="status"></p>
+        <p class="pg-next" id="ecNext"></p>
+        <div class="pg-btn-row pg-hidden" id="ecBackToday"><a class="pg-btn" href="/game/emoji-court/">⚖️ Go to today’s case</a></div>
+      </section>
+
+      <section class="pg-card pg-hidden" id="ecArchive">
+        <h2>Earlier cases</h2>
+        <p class="pg-next">Missed a day? Rule on a past case. These don’t count toward your streak.</p>
+        <div class="ec-archive" id="ecArchiveList"></div>
+      </section>
+    </div>
+
+    <section class="pg-seo">
+      <div class="pg-card">
+        <h2>How to play Emoji Court</h2>
+        <ol>
+          <li><strong>Read the case.</strong> Each day a new animal suspect is accused of a silly crime, told in three emoji.</li>
+          <li><strong>Weigh the evidence.</strong> Look at the clues and the defendant’s excuse. Some suspects are guilty. Some were framed.</li>
+          <li><strong>Give your verdict.</strong> Choose guilty or not guilty. If guilty, pick one of three sentences.</li>
+          <li><strong>Hear the ruling.</strong> The Judge reveals the real verdict. Match the verdict for ⚖️ and the sentence for 🔨.</li>
+          <li><strong>Call your jury.</strong> Send a jury link or verdict picture to friends and see who agrees with you.</li>
+        </ol>
+      </div>
+      <div class="pg-card">
+        <h2>Example case: {example.title}</h2>
+        <p><span aria-hidden="true">{example.emoji}</span> {example.charge}</p>
+        <ul>{example.evidence.map((e) => <li>{e}</li>)}</ul>
+        <p>The defence: {example.defence}</p>
+        <p>Would you find {example.defendant.replace(/^\S+\s/, '')} guilty? Play today’s case above to see a new one.</p>
+      </div>
+      <div class="pg-card">
+        <h2>Emoji Court FAQ</h2>
+        {faqs.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+      </div>
+      <div class="pg-card">
+        <h2>More daily games</h2>
+        <PartyMoreGames current="/game/emoji-court/" />
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+
+  <style is:global>
+    .ec-case { text-align:center; }
+    .ec-emoji { font-size:clamp(3.2rem, 15vw, 4.6rem); line-height:1.15; letter-spacing:.1em; margin:.3rem 0 .4rem; }
+    .ec-emoji.pg-pop span { display:inline-block; animation:pg-pop .4s ease both; }
+    .ec-title { font-family:var(--font-display); font-size:1.35rem !important; font-weight:800; }
+    .ec-charge { color:var(--text); line-height:1.6; margin:.2rem 0 .8rem; }
+    .ec-h3 { font-size:.75rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:.7rem 0 .4rem; }
+    .ec-evidence { list-style:none; padding:0; margin:0; display:grid; gap:.4rem; text-align:left; }
+    .ec-evidence li { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.55rem .75rem; font-size:.92rem; line-height:1.45; }
+    .ec-defence { margin:0; font-style:italic; background:var(--surface2); border-left:4px solid var(--accent2); border-radius:8px; padding:.65rem .85rem; text-align:left; line-height:1.5; }
+    .ec-compare { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:.5rem; text-align:left; }
+    .ec-compare div { background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:.6rem .75rem; font-size:.88rem; line-height:1.45; }
+    .ec-compare b { display:block; font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:.2rem; }
+    .ec-archive { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.5rem; }
+    .ec-archive a { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.45rem .7rem; color:var(--text); text-decoration:none; font-size:.85rem; font-weight:650; }
+    .ec-archive a:hover { border-color:var(--accent); }
+    @media (max-width:420px) { .ec-compare { grid-template-columns:1fr; } }
+  </style>
+
+  <script>
+    import { COURT_CASES, type CourtCase } from '../../../data/emoji-court-cases';
+    import { dayNumber, dailyItem, load, save, recordDaily, getStreak, timeToNextDay, reducedMotion, sharePicture, shareText } from '../../../scripts/party';
+
+    type Verdict = 'guilty' | 'not-guilty';
+    interface Ruling { v: Verdict; s: number | null }
+
+    const NS = 'zw-emoji-court:v1';
+    const today = dayNumber();
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+    // Which case? A jury link (?case=N) may open an earlier case.
+    const params = new URLSearchParams(location.search);
+    const askedCase = Number.parseInt(params.get('case') ?? '', 10);
+    const caseNo = Number.isInteger(askedCase) && askedCase >= 1 && askedCase <= today ? askedCase : today;
+    const isDaily = caseNo === today;
+    const theCase: CourtCase = dailyItem(COURT_CASES, caseNo);
+
+    // A friend's ruling from the link, validated against this case.
+    let friend: Ruling | null = null;
+    if (caseNo === askedCase) {
+      const fv = params.get('v');
+      const fs = Number.parseInt(params.get('s') ?? '', 10);
+      if (fv === 'g' || fv === 'n') {
+        friend = { v: fv === 'g' ? 'guilty' : 'not-guilty', s: fv === 'g' && fs >= 0 && fs <= 2 ? fs : null };
+      }
+    }
+
+    const isRulings = (v: unknown) => typeof v === 'object' && v !== null && !Array.isArray(v);
+    const rulings = load<Record<string, Ruling>>(`${NS}:rulings`, {}, isRulings);
+
+    function verdictLabel(v: Verdict) { return v === 'guilty' ? '🔨 Guilty' : '🕊️ Not guilty'; }
+    function sentenceLabel(r: Ruling) { return r.v === 'guilty' && r.s !== null ? theCase.sentences[r.s] ?? '' : 'Free to go'; }
+
+    function score(r: Ruling) {
+      const j = theCase.judge;
+      const v = r.v === j.verdict;
+      const s = v && (j.verdict === 'not-guilty' || r.s === j.sentence);
+      return { v, s };
+    }
+
+    function renderStats() {
+      const st = getStreak(NS, today);
+      $('ecPlayed').textContent = String(Object.keys(rulings).length);
+      $('ecStreak').textContent = String(st.streak);
+      const all = Object.entries(rulings).map(([n, r]) => {
+        const c = dailyItem(COURT_CASES, Number(n));
+        return r.v === c.judge.verdict;
+      });
+      $('ecAgree').textContent = all.length ? `${Math.round((all.filter(Boolean).length / all.length) * 100)}%` : '—';
+    }
+
+    function renderCase() {
+      $('ecCaseNo').textContent = `Case #${caseNo}`;
+      if (!isDaily) $('ecArchiveLabel').textContent = `Case #${caseNo} · from the archive`;
+      const emojiEl = $('ecEmoji');
+      emojiEl.textContent = '';
+      // Split into grapheme clusters so each emoji can pop in turn.
+      const seg = 'Segmenter' in Intl ? [...new Intl.Segmenter().segment(theCase.emoji)].map((s) => s.segment) : [theCase.emoji];
+      seg.forEach((g, i) => {
+        const s = document.createElement('span');
+        s.textContent = g;
+        if (!reducedMotion()) s.style.animationDelay = `${i * 0.18}s`;
+        emojiEl.appendChild(s);
+      });
+      emojiEl.classList.add('pg-pop');
+      emojiEl.setAttribute('aria-label', theCase.emoji);
+      emojiEl.removeAttribute('aria-hidden');
+      $('ecTitle').textContent = theCase.title;
+      $('ecDefendant').textContent = theCase.defendant + ':';
+      $('ecCharge').textContent = theCase.charge.replace(/^\S+ is accused/, 'accused');
+      const ev = $('ecEvidence');
+      ev.textContent = '';
+      for (const e of theCase.evidence) {
+        const li = document.createElement('li');
+        li.textContent = e;
+        ev.appendChild(li);
+      }
+      $('ecDefence').textContent = theCase.defence;
+      if (friend) $('ecFriendTeaser').classList.remove('pg-hidden');
+
+      const sBox = $('ecSentences');
+      theCase.sentences.forEach((s, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pg-choice';
+        b.textContent = s;
+        b.addEventListener('click', () => finish({ v: 'guilty', s: i }));
+        sBox.appendChild(b);
+      });
+    }
+
+    function onVerdict(v: Verdict, btn: HTMLButtonElement) {
+      document.querySelectorAll<HTMLButtonElement>('[data-verdict]').forEach((b) => b.classList.toggle('picked', b === btn));
+      if (v === 'not-guilty') {
+        finish({ v, s: null });
+      } else {
+        const step = $('ecSentenceStep');
+        step.classList.remove('pg-hidden');
+        step.classList.add('pg-pop');
+        step.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
+        (step.querySelector('button') as HTMLButtonElement | null)?.focus({ preventScroll: true });
+      }
+    }
+
+    function finish(r: Ruling) {
+      if (!rulings[caseNo]) {
+        rulings[caseNo] = r;
+        save(`${NS}:rulings`, rulings);
+        if (isDaily) recordDaily(NS, today);
+      }
+      showResult(rulings[caseNo], true);
+    }
+
+    function lockChoices(r: Ruling) {
+      document.querySelectorAll<HTMLButtonElement>('[data-verdict]').forEach((b) => {
+        b.disabled = true;
+        b.classList.toggle('picked', b.dataset.verdict === r.v);
+      });
+      const sStep = $('ecSentenceStep');
+      if (r.v === 'guilty') {
+        sStep.classList.remove('pg-hidden');
+        sStep.querySelectorAll<HTMLButtonElement>('button').forEach((b, i) => {
+          b.disabled = true;
+          b.classList.toggle('picked', i === r.s);
+          if (theCase.judge.verdict === 'guilty' && i === theCase.judge.sentence) {
+            b.classList.add('right');
+            const t = document.createElement('span');
+            t.className = 'pg-tag';
+            t.textContent = 'Judge’s pick';
+            b.appendChild(t);
+          }
+        });
+      } else sStep.classList.add('pg-hidden');
+    }
+
+    function showResult(r: Ruling, fresh: boolean) {
+      lockChoices(r);
+      const sc = score(r);
+      const j = theCase.judge;
+      const res = $('ecResult');
+      res.classList.remove('pg-hidden');
+      if (fresh) res.classList.add('pg-pop');
+
+      let icon = '🧑‍⚖️', head = '';
+      if (sc.v && sc.s) { icon = '🏛️'; head = 'Supreme Judge! The court agrees completely.'; }
+      else if (sc.v) { icon = '⚖️'; head = 'Right verdict, different sentence.'; }
+      else { icon = '🙅'; head = 'Overruled! The Judge sees it differently.'; }
+      $('ecResultIcon').textContent = icon;
+      $('ecResultTitle').textContent = head;
+      $('ecRuling').textContent = `“${j.ruling}”`;
+
+      const cmp = $('ecCompare');
+      cmp.textContent = '';
+      const judgeRuling: Ruling = { v: j.verdict, s: j.verdict === 'guilty' ? j.sentence : null };
+      for (const [label, rr] of [['You', r], ['The Judge', judgeRuling]] as const) {
+        const d = document.createElement('div');
+        const b = document.createElement('b');
+        b.textContent = label;
+        d.append(b, `${verdictLabel(rr.v)}`, document.createElement('br'), sentenceLabel(rr));
+        cmp.appendChild(d);
+      }
+
+      if (friend) {
+        const fr = $('ecFriendResult');
+        const same = friend.v === r.v && (r.v === 'not-guilty' || friend.s === r.s);
+        fr.textContent = '';
+        const b = document.createElement('b');
+        b.textContent = 'Your friend ruled: ';
+        fr.append(b, `${verdictLabel(friend.v)}${friend.v === 'guilty' && friend.s !== null ? ` · ${theCase.sentences[friend.s]}` : ''}. `,
+          same ? '🤝 You two agree!' : friend.v === r.v ? '🤏 Same verdict, different sentence.' : '😤 You disagree. Time to argue it out.');
+        fr.classList.remove('pg-hidden');
+        $('ecFriendTeaser').classList.add('pg-hidden');
+      }
+
+      $('ecNext').textContent = isDaily ? `Next case in ${timeToNextDay()}.` : '';
+      if (!isDaily) $('ecBackToday').classList.remove('pg-hidden');
+      renderStats();
+      renderArchive();
+      if (fresh) {
+        res.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+        res.focus({ preventScroll: true });
+      }
+    }
+
+    function juryLink(r: Ruling) {
+      const u = new URL('/game/emoji-court/', 'https://zippywidgets.online');
+      u.searchParams.set('case', String(caseNo));
+      u.searchParams.set('v', r.v === 'guilty' ? 'g' : 'n');
+      if (r.v === 'guilty' && r.s !== null) u.searchParams.set('s', String(r.s));
+      return u.toString();
+    }
+
+    function shareMessage(r: Ruling) {
+      // Spoiler-safe: shows only your own ruling, never the Judge's.
+      return [
+        `⚖️ Emoji Court · Case #${caseNo}`,
+        `${theCase.emoji} ${theCase.title}`,
+        `My verdict: ${verdictLabel(r.v)}${r.v === 'guilty' ? ` · ${sentenceLabel(r)}` : ''}`,
+        'Do you agree? Rule on it here:',
+        juryLink(r),
+      ].join('\n');
+    }
+
+    function renderArchive() {
+      const list = $('ecArchiveList');
+      list.textContent = '';
+      const start = Math.max(1, today - 7);
+      for (let n = today - 1; n >= start; n--) {
+        const a = document.createElement('a');
+        a.href = `/game/emoji-court/?case=${n}`;
+        a.textContent = `${rulings[n] ? '✅' : '⚖️'} Case #${n}`;
+        list.appendChild(a);
+      }
+      $('ecArchive').classList.toggle('pg-hidden', list.childElementCount === 0);
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-verdict]').forEach((b) => {
+      b.addEventListener('click', () => onVerdict(b.dataset.verdict as Verdict, b));
+    });
+
+    $('ecSharePic').addEventListener('click', async () => {
+      const r = rulings[caseNo];
+      if (!r) return;
+      const msg = $('ecShareMsg');
+      msg.textContent = 'Making your picture…';
+      msg.textContent = await sharePicture({
+        kicker: `Emoji Court · Case #${caseNo}`,
+        hero: theCase.emoji,
+        title: theCase.title,
+        lines: [`My verdict: ${r.v === 'guilty' ? 'GUILTY' : 'NOT GUILTY'}`, r.v === 'guilty' ? sentenceLabel(r) : 'Free to go', 'What’s your verdict?'],
+        colors: ['#f59e0b', '#f8717d'],
+        path: '/game/emoji-court/',
+      }, shareMessage(r), `emoji-court-case-${caseNo}.png`);
+    });
+
+    $('ecShareLink').addEventListener('click', async () => {
+      const r = rulings[caseNo];
+      if (!r) return;
+      $('ecShareMsg').textContent = await shareText(shareMessage(r));
+    });
+
+    renderCase();
+    renderStats();
+    renderArchive();
+    if (rulings[caseNo]) showResult(rulings[caseNo], false);
+  </script>
+</Layout>

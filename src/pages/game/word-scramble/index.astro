@@ -3,6 +3,7 @@ import Layout from '@layouts/Layout.astro';
 import Nav from '@components/Nav.astro';
 import Footer from '@components/Footer.astro';
 import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
+import GameBar from '@components/GameBar.astro';
 
 const title = 'Daily Word Scramble: Free Word Puzzle Game Online';
 const description = 'Unscramble the daily word in 6 attempts. The same word for everyone worldwide each day, so you can compare results. Free, no login.';
@@ -54,48 +55,23 @@ const canonical = 'https://zippywidgets.online/game/word-scramble/';
 </div>
 
 <main>
+<GameBar slug="word-scramble" name="Word Scramble" lead="Daily Word" accent="Scramble"
+  steps={[
+    { icon: '🔤', title: 'Tap the letters in order', text: 'Tap the scrambled tiles (or type) to spell the hidden word. Tap ⌫ to undo.' },
+    { icon: '🔀', title: 'Shuffle to see it fresh', text: 'Shuffle rearranges the tiles. It often makes the word jump out.' },
+    { icon: '🟩', title: 'Use the colours', text: 'After each try, green letters are in the right spot. You have 6 tries.' },
+    { icon: '💡', title: 'Hints fill in real letters', text: 'Each hint shows one letter in its correct spot, up to 3 per word.' },
+  ]}
+  keys={['<kbd>A</kbd>–<kbd>Z</kbd> type a letter', '<kbd>Enter</kbd> check word', '<kbd>Backspace</kbd> undo', '<kbd>Space</kbd> shuffle']} />
 <div class="game-page">
 
-  <!-- Header -->
-  <div class="game-header">
-    <h1 class="game-title">Daily Word <span>Scramble</span></h1>
-    <div class="diff-tabs">
+  <div class="ws-top">
+    <div class="diff-tabs" role="group" aria-label="Difficulty">
       <button class="diff-tab" data-diff="easy" onclick="startDiff('easy')">Easy</button>
       <button class="diff-tab" data-diff="medium" onclick="startDiff('medium')">Medium</button>
       <button class="diff-tab" data-diff="hard" onclick="startDiff('hard')">Hard</button>
     </div>
-    <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;justify-content:center;">
-      <div class="seed-badge">🌐 Puzzle <b id="seed-display">—</b></div>
-      <span class="mode-label" id="mode-label">📅 Daily puzzle</span>
-    </div>
-    <div class="attempt-dots" id="attempt-dots">
-      <div class="attempt-dot active" id="dot-0"></div>
-      <div class="attempt-dot" id="dot-1"></div>
-      <div class="attempt-dot" id="dot-2"></div>
-      <div class="attempt-dot" id="dot-3"></div>
-      <div class="attempt-dot" id="dot-4"></div>
-      <div class="attempt-dot" id="dot-5"></div>
-    </div>
-  </div>
-
-  <!-- Scramble card -->
-  <div class="scramble-card">
-    <div class="scramble-label">Unscramble these letters</div>
-    <div class="scramble-letters" id="scramble-tiles"></div>
-    <div class="hint-text" id="hint-text"></div>
-  </div>
-
-  <!-- Message -->
-  <div class="message-bar" id="message-bar">Guess the word using all the letters above</div>
-
-  <!-- Attempt rows -->
-  <div class="attempts-wrap" id="attempts-wrap"></div>
-
-  <!-- Keyboard -->
-  <div class="keyboard" id="keyboard">
-    <div class="kb-row" id="kb-row-0"></div>
-    <div class="kb-row" id="kb-row-1"></div>
-    <div class="kb-row" id="kb-row-2"></div>
+    <span class="seed-badge"><span class="mode-label" id="mode-label">📅 Daily</span> · <b id="seed-display">—</b></span>
   </div>
 
   <!-- Result card (hidden until game over) -->
@@ -105,10 +81,32 @@ const canonical = 'https://zippywidgets.online/game/word-scramble/';
     <p id="result-body">—</p>
     <div class="share-box" id="share-box"></div>
     <div class="btn-row">
-      <button class="btn btn-primary" onclick="copyShare()">📋 Copy Result</button>
-      <button class="btn btn-primary" id="btn-play-again" onclick="playAgain()" style="background:linear-gradient(135deg,#4ade80,#38bdf8);color:#000;">🎲 Play Again</button>
-      <button class="btn btn-secondary" onclick="window.location.href='/game/'">🎮 More Games</button>
+      <button class="btn btn-primary zw-share-btn" onclick="shareImage()">📤 Share result</button>
+      <button class="btn btn-primary" id="btn-play-again" onclick="playAgain()" style="background:linear-gradient(135deg,#4ade80,#38bdf8);color:#000;">🎲 Bonus word</button>
     </div>
+  </div>
+
+  <!-- Attempt rows -->
+  <div class="attempts-wrap" id="attempts-wrap"></div>
+  <div class="message-bar" id="message-bar" role="status" aria-live="polite">Tap the letters to spell the word</div>
+
+  <!-- Letter pool: tap to spell -->
+  <div class="scramble-card" id="scramble-card">
+    <div class="scramble-letters" id="scramble-tiles" role="group" aria-label="Scrambled letters"></div>
+    <div class="hint-text" id="hint-text" aria-live="polite"></div>
+    <div class="ws-actions">
+      <button class="ws-act" type="button" onclick="handleKey('⌫')" aria-label="Delete last letter">⌫</button>
+      <button class="ws-act" type="button" onclick="shuffleTiles()" aria-label="Shuffle letters">🔀 Shuffle</button>
+      <button class="ws-act hint-btn" id="hint-btn" type="button" onclick="useHint()">💡 Hint</button>
+      <button class="ws-act ws-enter" type="button" onclick="handleKey('ENTER')">Enter ✓</button>
+    </div>
+  </div>
+
+  <!-- Physical-keyboard-only legacy keyboard kept hidden for state colours -->
+  <div class="keyboard" id="keyboard" hidden>
+    <div class="kb-row" id="kb-row-0"></div>
+    <div class="kb-row" id="kb-row-1"></div>
+    <div class="kb-row" id="kb-row-2"></div>
   </div>
 
 </div>
@@ -125,6 +123,7 @@ const canonical = 'https://zippywidgets.online/game/word-scramble/';
       <li><strong style="color:#fbbf24;">Yellow</strong> — letter is in the word but wrong position</li>
       <li><strong style="color:#555;">Grey</strong> — letter not in the word</li>
     </ul>
+    <p>Stuck? Tap <strong style="color:var(--text);">💡 Get a hint</strong> to see one letter of the answer in its correct spot. You get up to 3 hints per puzzle.</p>
     <p>After you finish, copy your spoiler-free emoji result and share it with friends to compare without revealing the answer.</p>
   </div>
 
@@ -132,7 +131,7 @@ const canonical = 'https://zippywidgets.online/game/word-scramble/';
     <h2>Frequently Asked Questions</h2>
     <div style="display:flex;flex-direction:column;gap:.9rem;">
       <div><h3>Is this free to play?</h3><p>Yes — completely free, no login required. Open the page and play instantly.</p></div>
-      <div><h3>How is it different from Wordle?</h3><p>You can see all the letters in the word upfront — they're just scrambled. This makes it a different skill: pattern recognition and anagramming rather than pure deduction.</p></div>
+      <div><h3>How is it different from Letterlock?</h3><p>You can see all the letters in the word upfront — they're just scrambled. This makes it a different skill: pattern recognition and anagramming rather than pure deduction.</p></div>
       <div><h3>Does it reset daily?</h3><p>Yes. Every day at midnight UTC the seed advances to the new date, generating a fresh word for everyone worldwide.</p></div>
       <div><h3>Is progress saved?</h3><p>Yes — your current game state is saved in your browser's localStorage so you can close the tab and come back.</p></div>
       <div><h3>Can I play at school or work?</h3><p>Yes. It's an <strong style="color:var(--text);">unblocked browser word game</strong> — no installation, no external content, runs offline after first load.</p></div>
@@ -390,11 +389,6 @@ const WORDS = {
   ],
 };
 
-const HINTS = [
-  'Think: heat & light 🔥','Think: structure or tool 🏗️','Think: nature 🌿',
-  'Think: movement 🌊','Think: abstract concept 💡','Think: strength 💪',
-  'Think: colour or appearance 🎨','Think: journey or quest ⚔️',
-];
 
 // ── Difficulty state ──────────────────────────────────────────────────────
 const DAILY_SEED = getDailySeed();
@@ -403,8 +397,8 @@ let isBonus = false;    // true when playing a bonus round after daily is done
 let bonusRound = 0;     // incrementing counter for bonus rounds
 
 // ── Live game variables ───────────────────────────────────────────────────
-let TARGET_WORD, WORD_LENGTH, SCRAMBLED, HINT_TEXT, SAVE_KEY;
-let attempts, currentRow, currentInput, gameOver, keyStates;
+let TARGET_WORD, WORD_LENGTH, SCRAMBLED, SAVE_KEY;
+let attempts, currentRow, currentInput, gameOver, keyStates, hintPositions;
 
 const MAX_ATTEMPTS = 6;
 const KB_ROWS = [
@@ -428,9 +422,8 @@ function pickWord(diff, seed) {
   const rng = seededRandom(seed);
   const idx = Math.floor(rng() * list.length);
   const word = list[idx];
-  const hint = HINTS[idx % HINTS.length];
   const sc   = scramble(word, seededRandom(seed + 1));
-  return { word, hint, sc, rng };
+  return { word, sc, rng };
 }
 
 // ── Init a round ──────────────────────────────────────────────────────────
@@ -444,11 +437,10 @@ function initRound(diff, bonus, bRound) {
     ? DAILY_SEED * 1000 + bRound * 7 + ['easy','medium','hard'].indexOf(diff)
     : DAILY_SEED + ['easy','medium','hard'].indexOf(diff) * 9999;
 
-  const { word, hint, sc } = pickWord(diff, seed);
+  const { word, sc } = pickWord(diff, seed);
   TARGET_WORD  = word;
   WORD_LENGTH  = word.length;
   SCRAMBLED    = sc;
-  HINT_TEXT    = hint;
   SAVE_KEY     = bonus
     ? `ws_bonus_${DAILY_SEED}_${diff}_${bRound}`
     : `ws_daily_${DAILY_SEED}_${diff}`;
@@ -458,6 +450,7 @@ function initRound(diff, bonus, bRound) {
   currentInput = '';
   gameOver    = false;
   keyStates   = {};
+  hintPositions = [];
 
   loadState();
   renderAll();
@@ -485,12 +478,13 @@ function initRound(diff, bonus, bRound) {
   } else if (currentRow > 0) {
     setMessage(`${MAX_ATTEMPTS - currentRow} attempt${MAX_ATTEMPTS - currentRow > 1 ? 's' : ''} left`, 'info');
   } else {
-    setMessage('Guess the word using all the letters above');
+    setMessage('Tap the letters to spell the word');
   }
 }
 
 // ── Render ────────────────────────────────────────────────────────────────
 function renderAll() {
+  poolOrder = null;
   renderScramble();
   renderAttempts();
   renderKeyboard();
@@ -498,28 +492,52 @@ function renderAll() {
   /* hide result card on new round */
   const card = document.getElementById('result-card');
   card.style.display = 'none';
+  document.getElementById('scramble-card').hidden = gameOver;
   const kb = document.getElementById('keyboard');
   kb.style.opacity = '';
   kb.style.pointerEvents = '';
 }
 
+let poolOrder = null; // cosmetic shuffle of SCRAMBLED, not saved
+function shuffleTiles() {
+  if (gameOver) return;
+  const idx = SCRAMBLED.split('').map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  poolOrder = idx;
+  renderScramble();
+  playSound('tap');
+}
 function renderScramble() {
   const wrap = document.getElementById('scramble-tiles');
   wrap.innerHTML = '';
-  SCRAMBLED.split('').forEach(ch => {
-    const d = document.createElement('div');
-    d.className = 's-tile';
+  const letters = SCRAMBLED.split('');
+  if (!poolOrder || poolOrder.length !== letters.length) poolOrder = letters.map((_, i) => i);
+  // Mark tiles already used by the letters typed so far.
+  const used = new Array(letters.length).fill(false);
+  currentInput.split('').forEach(ch => {
+    const k = poolOrder.find(i => !used[i] && letters[i] === ch);
+    if (k !== undefined) used[k] = true;
+  });
+  poolOrder.forEach(i => {
+    const ch = letters[i];
+    const d = document.createElement('button');
+    d.type = 'button';
+    d.className = 's-tile' + (used[i] ? ' used' : '');
     d.textContent = ch;
+    d.disabled = used[i] || gameOver;
+    d.setAttribute('aria-label', `Letter ${ch}${used[i] ? ', used' : ''}`);
+    d.addEventListener('click', () => handleKey(ch));
     wrap.appendChild(d);
   });
-  document.getElementById('hint-text').textContent = HINT_TEXT;
-  document.getElementById('seed-display').textContent = isBonus ? 'Bonus' : DAILY_SEED;
+  renderHints();
+  document.getElementById('seed-display').textContent = isBonus ? `#${bonusRound}` : new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
 function renderAttempts() {
   const wrap = document.getElementById('attempts-wrap');
   wrap.innerHTML = '';
-  for (let r = 0; r < MAX_ATTEMPTS; r++) {
+  const lastRow = gameOver ? attempts.length - 1 : Math.min(currentRow, MAX_ATTEMPTS - 1);
+  for (let r = 0; r <= lastRow; r++) {
     const row = document.createElement('div');
     row.className = 'attempt-row';
     row.id = 'row-' + r;
@@ -589,12 +607,54 @@ function updateModeLabel() {
   const el = document.getElementById('mode-label');
   if (!el) return;
   if (isBonus) {
-    el.textContent = `🎲 Bonus round ${bonusRound}`;
+    el.textContent = '🎲 Bonus';
     el.style.color = 'var(--yellow)';
   } else {
-    el.textContent = `📅 Daily puzzle`;
+    el.textContent = '📅 Daily';
     el.style.color = 'var(--accent)';
   }
+}
+
+// ── Hints ─────────────────────────────────────────────────────────────────
+// Each hint places one letter of the real answer in its correct spot,
+// skipping spots the player has already got green.
+function maxHints() { return Math.min(3, WORD_LENGTH - 1); }
+function knownPositions() {
+  const known = new Set(hintPositions);
+  attempts.forEach(g => g.split('').forEach((ch, i) => { if (ch === TARGET_WORD[i]) known.add(i); }));
+  return known;
+}
+function useHint() {
+  if (gameOver || hintPositions.length >= maxHints()) return;
+  const known = knownPositions();
+  let pos = -1;
+  for (let i = 0; i < WORD_LENGTH; i++) { if (!known.has(i)) { pos = i; break; } }
+  if (pos < 0) { setMessage('You already have every letter in place!', 'info'); return; }
+  hintPositions.push(pos);
+  saveState();
+  renderHints();
+  playSound('tap');
+}
+function renderHints() {
+  const el = document.getElementById('hint-text');
+  const btn = document.getElementById('hint-btn');
+  if (!el || !btn) return;
+  if (!hintPositions.length) {
+    el.textContent = `${WORD_LENGTH}-letter word`;
+  } else {
+    const pattern = TARGET_WORD.split('').map((ch, i) => hintPositions.includes(i) ? ch : '_').join(' ');
+    el.innerHTML = '';
+    const lbl = document.createElement('span');
+    lbl.textContent = '💡 The word looks like: ';
+    const pat = document.createElement('b');
+    pat.className = 'hint-pattern';
+    pat.textContent = pattern;
+    el.append(lbl, pat);
+  }
+  const left = maxHints() - hintPositions.length;
+  btn.textContent = left <= 0 ? '💡 0 left' : `💡 Hint · ${left}`;
+  btn.setAttribute('aria-label', left <= 0 ? 'No hints left' : `Get a hint, ${left} left`);
+  btn.disabled = left <= 0 || gameOver;
 }
 
 // ── Input ─────────────────────────────────────────────────────────────────
@@ -602,20 +662,26 @@ function handleKey(key) {
   if (gameOver) return;
   if (key === '⌫' || key === 'BACKSPACE') {
     currentInput = currentInput.slice(0, -1);
-    setMessage('Guess the word using all the letters above');
+    setMessage(`${MAX_ATTEMPTS - currentRow} ${MAX_ATTEMPTS - currentRow === 1 ? 'try' : 'tries'} left`, currentRow ? 'info' : '');
     renderAttempts();
+    renderScramble();
     return;
   }
   if (key === 'ENTER') { submitGuess(); return; }
   if (/^[A-Z]$/.test(key) && currentInput.length < WORD_LENGTH) {
+    if (!isBonus && currentRow === 0 && currentInput.length === 0 && window.ZW) ZW.start('word-scramble');
     currentInput += key;
     renderAttempts();
+    renderScramble();
     playSound('tap');
   }
 }
 
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (document.querySelector('dialog[open]')) return;
+  if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('button, a, input, textarea')) return;
+  if (e.key === ' ' && !(e.target && e.target.closest && e.target.closest('button, a, input'))) { e.preventDefault(); shuffleTiles(); return; }
   const k = e.key.toUpperCase();
   if (k === 'BACKSPACE') { handleKey('⌫'); return; }
   if (k === 'ENTER')     { handleKey('ENTER'); return; }
@@ -644,20 +710,20 @@ function submitGuess() {
 
   currentInput = '';
   currentRow++;
+  if (guess === TARGET_WORD || currentRow >= MAX_ATTEMPTS) gameOver = true;
   renderAttempts();
+  renderScramble();
   updateKeyboard();
   flipRow(currentRow - 1);
   saveState();
 
   if (guess === TARGET_WORD) {
-    gameOver = true;
     updateDots(currentRow - 1, 'correct');
     playSound('correct');
     setTimeout(() => { playSound('win'); showResult(true); }, 600);
     return;
   }
   if (currentRow >= MAX_ATTEMPTS) {
-    gameOver = true;
     updateDots(currentRow - 1, 'wrong');
     playSound('wrong');
     setTimeout(() => { playSound('lose'); showResult(false); }, 600);
@@ -665,7 +731,7 @@ function submitGuess() {
   }
   updateDots(currentRow - 1, 'wrong');
   playSound('wrong');
-  setMessage(`${MAX_ATTEMPTS - currentRow} attempt${MAX_ATTEMPTS - currentRow > 1 ? 's' : ''} left`, 'info');
+  setMessage(`Not quite. ${MAX_ATTEMPTS - currentRow} ${MAX_ATTEMPTS - currentRow > 1 ? 'tries' : 'try'} left`, 'info');
 }
 
 function updateDots(usedIdx, result) {
@@ -715,6 +781,7 @@ function buildShareText(won) {
       return '⬛';
     }).join('') + '\n';
   });
+  if (hintPositions.length) grid += `💡 ${hintPositions.length} hint${hintPositions.length > 1 ? 's' : ''} used\n`;
   grid += `\nplay: zippywidgets.online/game/word-scramble/`;
   return grid.trim();
 }
@@ -735,6 +802,7 @@ function showResult(won) {
       : `The answer was "${TARGET_WORD}". Keep practising!`;
 
   document.getElementById('share-box').textContent = buildShareText(won);
+  renderHints();
   setMessage(won ? '🎉 Well done!' : '💀 Out of attempts', won ? 'good' : 'bad');
   document.getElementById('keyboard').style.opacity = '.4';
   document.getElementById('keyboard').style.pointerEvents = 'none';
@@ -742,8 +810,24 @@ function showResult(won) {
   /* Show/hide Play Again button */
   const playAgainBtn = document.getElementById('btn-play-again');
   if (playAgainBtn) playAgainBtn.style.display = '';
+  document.getElementById('scramble-card').hidden = true;
+  if (window.ZW) {
+    if (!isBonus) ZW.complete('word-scramble', { won, summary: won ? `${attempts.length}/${MAX_ATTEMPTS}` : `X/${MAX_ATTEMPTS}` });
+    ZW.decorate(card, 'word-scramble');
+  }
+  card.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 
+function shareImage() {
+  const won = attempts[attempts.length - 1] === TARGET_WORD;
+  const grid = attempts.map(g => g.split('').map((ch, i) => ch === TARGET_WORD[i] ? 'g' : TARGET_WORD.includes(ch) ? 'y' : 'x').join(''));
+  ZW.share({
+    slug: 'word-scramble', title: `Word Scramble · ${currentDiff}`,
+    headline: won ? `Unscrambled in ${attempts.length}/6` : 'X/6 today',
+    sub: hintPositions.length ? `${hintPositions.length} hint${hintPositions.length > 1 ? 's' : ''} used` : (won ? 'No hints used' : 'So close!'),
+    grid, text: buildShareText(won), emoji: won ? '🔤' : '💀'
+  });
+}
 function playAgain() {
   const nextBonus = isBonus ? bonusRound + 1 : 1;
   initRound(currentDiff, true, nextBonus);
@@ -760,7 +844,7 @@ function copyShare() {
 
 // ── Persistence ───────────────────────────────────────────────────────────
 function saveState() {
-  localStorage.setItem(SAVE_KEY, JSON.stringify({ attempts, currentRow, keyStates, gameOver }));
+  localStorage.setItem(SAVE_KEY, JSON.stringify({ attempts, currentRow, keyStates, gameOver, hintPositions }));
 }
 
 function loadState() {
@@ -772,6 +856,7 @@ function loadState() {
     currentRow = s.currentRow || 0;
     keyStates  = s.keyStates  || {};
     gameOver   = s.gameOver   || false;
+    hintPositions = s.hintPositions || [];
     return true;
   } catch { return false; }
 }
@@ -963,7 +1048,10 @@ function toggleMute() {
         .s-tile { width: clamp(36px, 10vw, 52px); height: clamp(42px, 11.5vw, 58px); background: var(--surface2); border: 2px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: clamp(1.1rem, 4vw, 1.5rem); font-weight: 900; color: var(--accent); transition: transform .2s; }
         .s-tile.pop { animation: pop .25s ease; }
         @keyframes pop { 0%,100%{transform:scale(1)} 50%{transform:scale(1.18)} }
-        .hint-text { font-size: .75rem; color: var(--muted); min-height: 1.1em; }
+        .hint-text { font-size: .85rem; color: var(--text); min-height: 1.1em; }
+        .hint-pattern { font-family: ui-monospace, monospace; letter-spacing: .08em; color: var(--green); font-size: 1rem; }
+        .hint-btn { align-self: center; background: var(--surface2); color: var(--yellow); border: 1px solid var(--yellow); padding: .45rem 1rem; font-size: .8rem; }
+        .hint-btn:disabled { opacity: .45; cursor: default; }
     
         /* ── Attempts grid ── */
         .attempts-wrap { width: 100%; display: flex; flex-direction: column; gap: .4rem; }
@@ -1067,5 +1155,30 @@ function toggleMute() {
           .s-tile { width: clamp(40px,11vw,58px); height: clamp(48px,13vw,66px); font-size: clamp(1.2rem,4.5vw,1.65rem); }
           .a-tile { width: clamp(40px,11vw,54px); height: clamp(44px,12vw,58px); }
         }
+
+        /* ── Redesign: tap-to-spell letter pool ── */
+        .game-page { gap: .7rem !important; padding-top: .35rem !important; }
+        .ws-top { display:flex; gap:.5rem; align-items:center; justify-content:center; flex-wrap:wrap; }
+        .ws-top .seed-badge { min-height:32px; }
+        .diff-tab { min-height:34px; }
+        .attempts-wrap { gap:.35rem !important; }
+        .scramble-card { padding:.9rem .75rem !important; gap:.7rem !important; box-shadow:0 6px 20px rgba(0,0,0,.06); }
+        .scramble-letters { gap:.45rem !important; }
+        .s-tile { font-family:inherit; cursor:pointer; color:var(--text) !important; width:clamp(42px,12vw,58px) !important; height:clamp(48px,13.5vw,64px) !important; font-size:clamp(1.2rem,5vw,1.6rem) !important; border-bottom-width:4px !important; transition:transform .1s, opacity .15s; touch-action:manipulation; }
+        .s-tile:hover:not(:disabled) { border-color:var(--accent); transform:translateY(-2px); }
+        .s-tile:active:not(:disabled) { transform:translateY(1px); }
+        .s-tile.used, .s-tile:disabled { opacity:.25; cursor:default; transform:none; }
+        .s-tile:focus-visible, .ws-act:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+        .hint-text { font-size:.8rem; color:var(--muted); min-height:1.2em; }
+        .ws-actions { display:grid; grid-template-columns: .8fr 1.3fr 1.2fr 1.3fr; gap:.4rem; }
+        .result-card { scroll-margin-top: 84px; }
+        @media (max-width:400px){ .ws-act { font-size:.78rem; } }
+        .ws-act { white-space:nowrap; min-height:48px; border-radius:12px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font:700 .85rem/1 inherit; cursor:pointer; touch-action:manipulation; padding:0 .4rem; }
+        .ws-act.hint-btn { color:var(--yellow); border-color:var(--yellow); align-self:stretch; }
+        .ws-enter { background:var(--accent) !important; border-color:var(--accent) !important; color:#fff !important; }
+        .a-tile.correct { background:#16a34a !important; border-color:#16a34a !important; color:#fff !important; }
+        .a-tile.present { background:#ca8a04 !important; border-color:#ca8a04 !important; color:#fff !important; }
+        .a-tile.absent  { background:#64748b !important; border-color:#64748b !important; color:#fff !important; }
+        [data-theme="dark"] .a-tile.absent { background:#2a2d3d !important; border-color:#2a2d3d !important; color:#8a90b5 !important; }
   </style>
 </Layout>

@@ -1,0 +1,12 @@
+---
+import { PARTY_GAMES, OTHER_GAMES } from '@data/party-games';
+export interface Props { current: string }
+const { current } = Astro.props;
+const links = [
+  ...PARTY_GAMES.filter((g) => g.live && g.href !== current),
+  ...OTHER_GAMES,
+].slice(0, 6);
+---
+<nav class="pg-more" aria-label="More daily games">
+  {links.map((g) => <a href={g.href}><span aria-hidden="true">{g.icon}</span> {g.name}</a>)}
+</nav>

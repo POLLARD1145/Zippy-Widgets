@@ -1,6 +1,7 @@
 ---
 import { tools } from '@data/tools.ts';
 import { posts, postUrl } from '@data/posts.ts';
+import { PARTY_GAMES } from '@data/party-games';
 
 const pathname = Astro.url.pathname;
 const toolLinks = tools.filter(t => t.href !== '/game/');
@@ -23,7 +24,8 @@ function isToolsActive() {
 
 const gameItems = [
   { icon: '🎮', name: 'Games Hub', desc: 'Browse all free browser games.', url: '/game/', tags: 'games hub' },
-  { icon: '🔡', name: 'Daily Word Guess', desc: 'Guess the hidden 5-letter word in 6 tries.', url: '/game/wordle/', tags: 'wordle word guess daily puzzle 5 letter' },
+  ...PARTY_GAMES.filter((g) => g.live).map((g) => ({ icon: g.icon, name: g.name, desc: g.short + '.', url: g.href, tags: `${g.name.toLowerCase()} ${g.tags.join(' ').toLowerCase()} daily party game` })),
+  { icon: '🔡', name: 'Letterlock', desc: 'Crack the hidden 5-letter word in 6 tries.', url: '/game/wordle/', tags: 'letterlock word guess daily puzzle 5 letter' },
   { icon: '⚔️', name: 'AetherForge', desc: 'Daily roguelike deckbuilder card game.', url: '/game/aetherforge/', tags: 'aetherforge card game roguelike deckbuilder daily' },
   { icon: '🧩', name: 'Daily Word Scramble', desc: 'Unscramble the daily word puzzle.', url: '/game/word-scramble/', tags: 'word scramble puzzle daily' },
   { icon: '🌍', name: 'Emoji Geography', desc: 'Guess countries from flag emojis.', url: '/game/emoji-geography/', tags: 'emoji geography flags quiz country' },

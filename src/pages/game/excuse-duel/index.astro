@@ -1,0 +1,323 @@
+---
+import Layout from '@layouts/Layout.astro';
+import Nav from '@components/Nav.astro';
+import Footer from '@components/Footer.astro';
+import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
+import PartyGameStyles from '@components/PartyGameStyles.astro';
+import PartyMoreGames from '@components/PartyMoreGames.astro';
+import GameBar from '@components/GameBar.astro';
+
+const title = 'Excuse Generator Game: Pick the Best Excuse | Excuse Duel';
+const description = 'A funny excuse generator game. Late for work or forgot a birthday? Pick the excuse most likely to work, then duel a friend on the same three situations. Free.';
+const canonical = 'https://zippywidgets.online/game/excuse-duel/';
+const ogImage = 'https://zippywidgets.online/og/excuse-duel.jpg';
+
+const faqs = [
+  { q: 'How is believability scored?', a: 'Every excuse has a believability score from 0 to 100, set by us when we wrote it. Everyday problems like transport, data or power cuts score high. Wild stories score low, but they are often the funniest.' },
+  { q: 'How does the duel work?', a: 'After your three picks, send a duel link. Your friend gets the same three situations and, once they finish, sees whose excuses were more believable.' },
+  { q: 'Are there new situations every day?', a: 'Yes. Three situations are picked for each UTC day, the same for everyone, so you can compare scores with friends.' },
+  { q: 'Should I use these excuses in real life?', a: 'We can’t stop you. But honesty scores 100 with most people.' },
+];
+---
+
+<Layout title={title} description={description} canonical={canonical} ogImage={ogImage}>
+  <Fragment slot="head">
+    <BreadcrumbSchema items={[
+      { name: 'Home', item: 'https://zippywidgets.online/' },
+      { name: 'Games', item: 'https://zippywidgets.online/game/' },
+      { name: 'Excuse Duel', item: canonical },
+    ]} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'VideoGame',
+      name: 'Excuse Duel',
+      description: 'A free daily party game: pick the most believable excuse for three awkward situations and duel your friends.',
+      url: canonical,
+      image: ogImage,
+      inLanguage: 'en',
+      datePublished: '2026-12-20',
+      isAccessibleForFree: true,
+      gamePlatform: 'Web Browser',
+      genre: ['Party Game', 'Casual', 'Comedy'],
+      playMode: ['SinglePlayer', 'MultiPlayer'],
+      publisher: { '@type': 'Organization', name: 'ZippyWidgets', url: 'https://zippywidgets.online/' },
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    })} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    })} />
+  </Fragment>
+  <PartyGameStyles />
+
+  <Nav />
+  <GameBar slug="excuse-duel" name="Excuse Duel" lead="Excuse" accent="Duel" sound={false}
+  steps={[
+    { icon: '😬', title: 'Read the situation', text: 'Who caught you, and what went wrong.' },
+    { icon: '🙊', title: 'Pick an excuse', text: 'Choose one of three. The believability meter shows how well it worked.' },
+    { icon: '⚔️', title: 'Duel a friend', text: 'Play all three situations (score out of 300), then send a duel link.' },
+  ]} />
+
+  <main>
+    <div class="pg-page ex" style="--pg-grad:linear-gradient(135deg,#a78bfa,#f472b6);">
+      <header class="pg-head">
+        <div class="pg-badge">🙊 <b id="exDay">Day #—</b> · 3 new situations daily</div>
+        <p class="pg-sub">Pick the excuse most likely to work. Then challenge a friend to beat your believability score.</p>
+      </header>
+
+      <div class="pg-stats" aria-label="Your stats">
+        <div class="pg-stat"><b id="exScore">0</b><span>Score</span></div>
+        <div class="pg-stat"><b id="exRound">1/3</b><span>Round</span></div>
+        <div class="pg-stat"><b id="exStreak">0</b><span>Days 🔥</span></div>
+      </div>
+
+      <div class="pg-friend pg-hidden" id="exFriendTeaser" role="status">⚔️ You’ve been challenged to a duel! Play today’s three situations to see who wins.</div>
+
+      <section class="pg-card" id="exPlay">
+        <div class="ex-situation">
+          <div class="ex-emoji" id="exEmoji" aria-hidden="true">🙊</div>
+          <div class="pg-step-label" id="exWho">Loading…</div>
+          <h2 class="ex-setup" id="exSetup"></h2>
+        </div>
+        <div class="pg-choices" id="exChoices" role="group" aria-label="Pick an excuse"></div>
+        <div class="ex-meter-wrap pg-hidden" id="exMeterWrap">
+          <div class="ex-meter-label"><span>Believability</span><b id="exMeterVal">0</b></div>
+          <div class="ex-meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="exMeter" aria-label="Believability"><div class="ex-meter-fill" id="exMeterFill"></div></div>
+          <p class="ex-react" id="exReact"></p>
+          <div class="pg-btn-row"><button type="button" class="pg-btn primary" id="exNext">Next situation →</button></div>
+        </div>
+        <noscript><p>This game needs JavaScript.</p></noscript>
+      </section>
+
+      <section class="pg-card pg-result pg-hidden" id="exResult" tabindex="-1">
+        <div class="pg-big" id="exResultIcon">🙊</div>
+        <h2 id="exResultTitle"></h2>
+        <p id="exResultText"></p>
+        <div class="pg-friend pg-hidden" id="exDuelResult"></div>
+        <div class="pg-share-preview" id="exSharePreview"></div>
+        <div class="pg-btn-row">
+          <button type="button" class="pg-btn primary" id="exSharePic">📸 Share picture</button>
+          <button type="button" class="pg-btn" id="exShareText">⚔️ Send a duel link</button>
+        </div>
+        <p class="pg-msg" id="exShareMsg" role="status"></p>
+        <p class="pg-next" id="exNextDay"></p>
+      </section>
+    </div>
+
+    <section class="pg-seo">
+      <div class="pg-card">
+        <h2>How to play Excuse Duel</h2>
+        <p>Excuse Duel is a free excuse generator game: instead of making up excuses yourself, you pick the best one from three, and the believability meter tells you whether it would work.</p>
+        <ol>
+          <li>Read the situation: who caught you, and what went wrong.</li>
+          <li>Pick one of three excuses. The believability meter shows how well it worked, and you hear the reply.</li>
+          <li>Play all three of today’s situations. Your score is out of 300.</li>
+          <li>Send a duel link. Your friend plays the same situations and sees who is the better excuse-maker.</li>
+        </ol>
+      </div>
+      <div class="pg-card">
+        <h2>What makes an excuse believable?</h2>
+        <p>The best excuses are boring. A late minibus, finished data bundles or a power cut happen to everyone, so people accept them quickly. Excuses that are too detailed, too dramatic or impossible to check (“a goat sat on my car”) make people suspicious, even if they’re true.</p>
+        <p>The funniest excuses usually score the lowest. That’s the duel: play it safe for points, or go for the laugh.</p>
+      </div>
+      <div class="pg-card">
+        <h2>FAQ</h2>
+        {faqs.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+      </div>
+      <div class="pg-card">
+        <h2>More daily games</h2>
+        <PartyMoreGames current="/game/excuse-duel/" />
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+
+  <style is:global>
+    .ex-situation { text-align:center; margin-bottom:1rem; }
+    .ex-emoji { font-size:3.4rem; line-height:1.1; margin-bottom:.3rem; }
+    .ex-setup { font-size:1.15rem !important; line-height:1.45; font-weight:750; }
+    .ex-meter-wrap { margin-top:1rem; display:flex; flex-direction:column; gap:.5rem; }
+    .ex-meter-label { display:flex; justify-content:space-between; font-size:.8rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+    .ex-meter-label b { color:var(--text); font-size:1rem; }
+    .ex-meter { height:16px; background:var(--surface2); border:1px solid var(--border); border-radius:99px; overflow:hidden; }
+    .ex-meter-fill { height:100%; width:0; background:linear-gradient(90deg,#ef4444,#f59e0b 45%,#22c55e); border-radius:99px; transition:width .8s cubic-bezier(.2,.8,.2,1); }
+    .ex-react { text-align:center; font-weight:650; font-size:1rem; line-height:1.5; }
+    @media (prefers-reduced-motion: reduce) { .ex-meter-fill { transition:none; } }
+  </style>
+
+  <script>
+    import { SITUATIONS, type Situation } from '../../../data/excuse-duel';
+    import { dayNumber, mulberry32, shuffled, load, save, recordDaily, getStreak, timeToNextDay, reducedMotion, sharePicture, shareText } from '../../../scripts/party';
+
+    const NS = 'zw-excuse-duel:v1';
+    const PER_DAY = 3;
+    const today = dayNumber();
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+    /** The day's situations: walk a seeded shuffle of the pool, reshuffled each full cycle. */
+    function situationsFor(day: number): Situation[] {
+      const perCycle = Math.floor(SITUATIONS.length / PER_DAY);
+      const cycle = Math.floor((day - 1) / perCycle);
+      const order = shuffled(SITUATIONS.map((_, i) => i), mulberry32(cycle * 101 + 7));
+      const start = ((day - 1) % perCycle) * PER_DAY;
+      return order.slice(start, start + PER_DAY).map((i) => SITUATIONS[i]);
+    }
+
+    const params = new URLSearchParams(location.search);
+    const linkDay = Number.parseInt(params.get('d') ?? '', 10);
+    const playDay = Number.isInteger(linkDay) && linkDay >= 1 && linkDay <= today ? linkDay : today;
+    const isDaily = playDay === today;
+    const rounds = situationsFor(playDay);
+
+    // Friend's picks from a duel link: one digit (0–2) per round.
+    const fp = params.get('p') ?? '';
+    const friendPicks = playDay === linkDay && new RegExp(`^[0-2]{${PER_DAY}}$`).test(fp) ? fp.split('').map(Number) : null;
+
+    interface DaySave { picks: number[] }
+    const saves = load<Record<string, DaySave>>(`${NS}:days`, {}, (v) => typeof v === 'object' && !Array.isArray(v));
+    let picks: number[] = saves[playDay]?.picks?.filter((n) => n >= 0 && n <= 2).slice(0, PER_DAY) ?? [];
+    let current = picks.length;
+
+    // Show excuses in a per-day order so the best one isn't always in the same spot.
+    const displayOrder = rounds.map((_, r) => shuffled([0, 1, 2], mulberry32(playDay * 31 + r)));
+
+    const scoreOf = (ps: number[]) => ps.reduce((sum, p, r) => sum + rounds[r].excuses[p].score, 0);
+    const maxScore = rounds.reduce((s, r) => s + Math.max(...r.excuses.map((e) => e.score)), 0);
+
+    function renderStats() {
+      $('exScore').textContent = String(scoreOf(picks));
+      $('exRound').textContent = `${Math.min(current + 1, PER_DAY)}/${PER_DAY}`;
+      $('exStreak').textContent = String(getStreak(NS, today).streak);
+      $('exDay').textContent = isDaily ? `Day #${today}` : `Day #${playDay} (duel)`;
+    }
+
+    function renderRound() {
+      const s = rounds[current];
+      $('exEmoji').textContent = s.emoji;
+      $('exWho').textContent = `Round ${current + 1} · ${s.who}`;
+      $('exSetup').textContent = s.setup;
+      const box = $('exChoices');
+      box.textContent = '';
+      for (const idx of displayOrder[current]) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pg-choice';
+        b.dataset.idx = String(idx);
+        b.textContent = `“${s.excuses[idx].text}”`;
+        b.addEventListener('click', () => pick(idx));
+        box.appendChild(b);
+      }
+      $('exMeterWrap').classList.add('pg-hidden');
+      $('exMeterFill').style.width = '0';
+      renderStats();
+    }
+
+    function pick(idx: number) {
+      if (picks.length > current) return;
+      picks.push(idx);
+      saves[playDay] = { picks };
+      save(`${NS}:days`, saves);
+      const s = rounds[current];
+      const best = s.excuses.reduce((bi, e, i) => (e.score > s.excuses[bi].score ? i : bi), 0);
+      $('exChoices').querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
+        const i = Number(b.dataset.idx);
+        b.disabled = true;
+        if (i === idx) b.classList.add('picked');
+        const tag = document.createElement('span');
+        tag.className = 'pg-tag';
+        tag.textContent = `${s.excuses[i].score}${i === best ? ' · most believable' : ''}`;
+        b.appendChild(tag);
+        if (i === best) b.classList.add('right');
+      });
+      const e = s.excuses[idx];
+      const wrap = $('exMeterWrap');
+      wrap.classList.remove('pg-hidden');
+      $('exReact').textContent = `${s.who}: ${e.react}`;
+      $('exMeterVal').textContent = String(e.score);
+      $('exMeter').setAttribute('aria-valuenow', String(e.score));
+      requestAnimationFrame(() => requestAnimationFrame(() => { $('exMeterFill').style.width = `${e.score}%`; }));
+      $('exNext').textContent = current + 1 < PER_DAY ? 'Next situation →' : 'See my result →';
+      renderStats();
+      $('exNext').focus({ preventScroll: true });
+      wrap.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+    }
+
+    function duelLink() {
+      const u = new URL('/game/excuse-duel/', 'https://zippywidgets.online');
+      u.searchParams.set('d', String(playDay));
+      u.searchParams.set('p', picks.join(''));
+      return u.toString();
+    }
+
+    function bestPick() {
+      let br = 0;
+      picks.forEach((p, r) => { if (rounds[r].excuses[p].score > rounds[br].excuses[picks[br]].score) br = r; });
+      return rounds[br].excuses[picks[br]];
+    }
+
+    function shareMsg() {
+      const sc = scoreOf(picks);
+      const bars = picks.map((p, r) => { const v = rounds[r].excuses[p].score; return v >= 70 ? '🟩' : v >= 40 ? '🟨' : '🟥'; }).join('');
+      return [`🙊 Excuse Duel · Day #${playDay}`, `Believability: ${sc}/${PER_DAY * 100} ${bars}`, 'Think your excuses are better? Duel me:', duelLink()].join('\n');
+    }
+
+    function showResult(fresh: boolean) {
+      $('exPlay').classList.add('pg-hidden');
+      const res = $('exResult');
+      res.classList.remove('pg-hidden');
+      if (fresh) res.classList.add('pg-pop');
+      const sc = scoreOf(picks);
+      const pct = sc / maxScore;
+      const [icon, head] = pct >= 0.97 ? ['🏆', 'Master of excuses!'] : pct >= 0.75 ? ['😎', 'Smooth talker.'] : pct >= 0.5 ? ['😅', 'They half believe you.'] : ['🤥', 'Nobody believes you.'];
+      $('exResultIcon').textContent = icon;
+      $('exResultTitle').textContent = `${head} ${sc}/${PER_DAY * 100}`;
+      $('exResultText').textContent = `The best possible score today was ${maxScore}. Your most believable line: “${bestPick().text}”`;
+      if (friendPicks) {
+        const fs = scoreOf(friendPicks);
+        const d = $('exDuelResult');
+        d.textContent = '';
+        const b = document.createElement('b');
+        b.textContent = `Duel result: you ${sc} · friend ${fs}. `;
+        d.append(b, sc > fs ? '🏆 You win the duel!' : sc < fs ? '😤 Your friend wins this one. Rematch tomorrow?' : '🤝 It’s a draw!');
+        d.classList.remove('pg-hidden');
+        $('exFriendTeaser').classList.add('pg-hidden');
+      }
+      $('exSharePreview').textContent = shareMsg();
+      $('exNextDay').textContent = isDaily ? `New situations in ${timeToNextDay()}.` : '';
+      renderStats();
+      if (fresh) { res.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); res.focus({ preventScroll: true }); }
+    }
+
+    $('exNext').addEventListener('click', () => {
+      current++;
+      if (current >= PER_DAY) {
+        if (isDaily) recordDaily(NS, today);
+        showResult(true);
+      } else {
+        renderRound();
+        $('exPlay').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+        ($('exChoices').querySelector('button') as HTMLButtonElement | null)?.focus({ preventScroll: true });
+      }
+    });
+
+    $('exSharePic').addEventListener('click', async () => {
+      $('exShareMsg').textContent = 'Making your picture…';
+      const sc = scoreOf(picks);
+      $('exShareMsg').textContent = await sharePicture({
+        kicker: `Excuse Duel · Day #${playDay}`,
+        hero: `🙊 ${sc}`,
+        title: `Believability ${sc}/${PER_DAY * 100}`,
+        lines: [`My best excuse: “${bestPick().text}”`, 'Can you beat me?'],
+        colors: ['#8b5cf6', '#ec4899'],
+        path: '/game/excuse-duel/',
+      }, shareMsg(), `excuse-duel-${playDay}.png`);
+    });
+    $('exShareText').addEventListener('click', async () => { $('exShareMsg').textContent = await shareText(shareMsg()); });
+
+    if (friendPicks && picks.length < PER_DAY) $('exFriendTeaser').classList.remove('pg-hidden');
+    if (picks.length >= PER_DAY) { current = PER_DAY; showResult(false); }
+    else renderRound();
+  </script>
+</Layout>

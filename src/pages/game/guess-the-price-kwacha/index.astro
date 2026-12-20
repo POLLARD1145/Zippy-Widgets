@@ -1,0 +1,311 @@
+---
+import Layout from '@layouts/Layout.astro';
+import Nav from '@components/Nav.astro';
+import Footer from '@components/Footer.astro';
+import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
+import PartyGameStyles from '@components/PartyGameStyles.astro';
+import PartyMoreGames from '@components/PartyMoreGames.astro';
+import GameBar from '@components/GameBar.astro';
+import { PRICE_ITEMS } from '@data/kwacha-prices';
+
+const title = 'Guess the Price: Kwacha Edition — Zambia Price Game';
+const description = 'How much is a 25 kg bag of mealie meal in Lusaka? Guess five everyday prices in kwacha, score up to 500, and challenge your friends. Free daily game.';
+const canonical = 'https://zippywidgets.online/game/guess-the-price-kwacha/';
+const ogImage = 'https://zippywidgets.online/og/guess-the-price-kwacha.jpg';
+
+const faqs = [
+  { q: 'Where do the prices come from?', a: 'They are average Lusaka prices from the JCTR Basic Needs and Nutrition Basket, a monthly survey by the Jesuit Centre for Theological Reflection. Each item shows the month it is from. Prices in your shop or market may be different.' },
+  { q: 'How is my guess scored?', a: 'Within 5% of the real price scores 100. After that, you lose points the further off you are, down to 0 when you are 100% or more away. Five items make a top score of 500.' },
+  { q: 'Is it the same items for everyone?', a: 'Yes. Everyone gets the same five items each UTC day, so you can compare scores with friends and family.' },
+  { q: 'Can I play outside Zambia?', a: 'Of course. It is a fun way to learn what everyday things cost in Zambia, whether you live there or not.' },
+];
+---
+
+<Layout title={title} description={description} canonical={canonical} ogImage={ogImage}>
+  <Fragment slot="head">
+    <BreadcrumbSchema items={[
+      { name: 'Home', item: 'https://zippywidgets.online/' },
+      { name: 'Games', item: 'https://zippywidgets.online/game/' },
+      { name: 'Guess the Price: Kwacha', item: canonical },
+    ]} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'VideoGame',
+      name: 'Guess the Price: Kwacha Edition',
+      description: 'A free daily game: guess the price of five everyday items in Zambian kwacha, using average Lusaka prices.',
+      url: canonical,
+      image: ogImage,
+      inLanguage: 'en',
+      datePublished: '2026-12-20',
+      isAccessibleForFree: true,
+      gamePlatform: 'Web Browser',
+      genre: ['Quiz', 'Trivia', 'Casual'],
+      playMode: 'SinglePlayer',
+      publisher: { '@type': 'Organization', name: 'ZippyWidgets', url: 'https://zippywidgets.online/' },
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    })} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    })} />
+  </Fragment>
+  <PartyGameStyles />
+
+  <Nav />
+  <GameBar slug="guess-the-price-kwacha" name="Guess the Price: Kwacha" lead="Guess the Price:" accent="Kwacha" sound={false}
+  steps={[
+    { icon: '🛒', title: 'See the item', text: 'An everyday item, like mealie meal or a kilo of kapenta.' },
+    { icon: '💰', title: 'Guess the price', text: 'Type what you think it costs in kwacha and tap Guess.' },
+    { icon: '🎯', title: 'Get close', text: 'Within 5% scores 100. Five items a day, then share your score.' },
+  ]} />
+
+  <main>
+    <div class="pg-page gp" style="--pg-grad:linear-gradient(135deg,#fbbf24,#22c55e);">
+      <header class="pg-head">
+        <div class="pg-badge">💰 <b id="gpDay">Day #—</b> · 5 new items daily</div>
+        <p class="pg-sub">How much does it cost in Lusaka? Get within 5% for a perfect 100.</p>
+      </header>
+
+      <div class="pg-stats" aria-label="Your stats">
+        <div class="pg-stat"><b id="gpScore">0</b><span>Score</span></div>
+        <div class="pg-stat"><b id="gpRound">1/5</b><span>Item</span></div>
+        <div class="pg-stat"><b id="gpStreak">0</b><span>Days 🔥</span></div>
+      </div>
+
+      <div class="pg-friend pg-hidden" id="gpFriendTeaser" role="status"></div>
+
+      <section class="pg-card gp-play" id="gpPlay">
+        <div class="gp-emoji" id="gpEmoji" aria-hidden="true">💰</div>
+        <h2 class="gp-name" id="gpName">Loading…</h2>
+        <p class="pg-next" id="gpAsOf"></p>
+        <form id="gpForm" class="gp-form" autocomplete="off" novalidate>
+          <label for="gpGuess" class="gp-label">Your guess</label>
+          <div class="gp-row">
+            <span class="gp-k" aria-hidden="true">K</span>
+            <input id="gpGuess" inputmode="decimal" placeholder="0" aria-describedby="gpErr" />
+            <button type="submit" class="pg-btn primary" id="gpSubmit">Guess</button>
+          </div>
+          <p class="pg-msg bad" id="gpErr" role="alert"></p>
+        </form>
+        <div class="gp-reveal pg-hidden" id="gpReveal" aria-live="polite">
+          <div class="gp-answer">Real price: <b id="gpReal"></b></div>
+          <div class="gp-points" id="gpPoints"></div>
+          <p class="gp-fact" id="gpFact"></p>
+          <div class="pg-btn-row"><button type="button" class="pg-btn primary" id="gpNext">Next item →</button></div>
+        </div>
+        <noscript><p>This game needs JavaScript.</p></noscript>
+      </section>
+
+      <section class="pg-card pg-result pg-hidden" id="gpResult" tabindex="-1">
+        <div class="pg-big" id="gpResultIcon">💰</div>
+        <h2 id="gpResultTitle"></h2>
+        <ul class="gp-summary" id="gpSummary"></ul>
+        <div class="pg-friend pg-hidden" id="gpFriendResult"></div>
+        <div class="pg-share-preview" id="gpSharePreview"></div>
+        <div class="pg-btn-row">
+          <button type="button" class="pg-btn primary" id="gpSharePic">📸 Share picture</button>
+          <button type="button" class="pg-btn" id="gpShareText">💬 Challenge a friend</button>
+        </div>
+        <p class="pg-msg" id="gpShareMsg" role="status"></p>
+        <p class="pg-next" id="gpNextDay"></p>
+      </section>
+    </div>
+
+    <section class="pg-seo">
+      <div class="pg-card">
+        <h2>How to play Guess the Price: Kwacha</h2>
+        <ol>
+          <li>You see an everyday item, like a bag of mealie meal or a kilo of kapenta.</li>
+          <li>Type how much you think it costs in kwacha and tap Guess.</li>
+          <li>Within 5% scores 100 points. The further off you are, the fewer points you get.</li>
+          <li>After five items, share your score and challenge your friends and family.</li>
+        </ol>
+      </div>
+      <div class="pg-card">
+        <h2>The price list</h2>
+        <p>Prices are average Lusaka prices from the <a href="https://jctr.org.zm/" rel="noopener">JCTR Basic Needs and Nutrition Basket</a>, rounded to the nearest kwacha. Markets and shops will differ, and prices change every month.</p>
+        <p>Items in the game: {PRICE_ITEMS.map((i) => i.name.replace(/^A /, 'a ')).join(', ')}.</p>
+      </div>
+      <div class="pg-card">
+        <h2>FAQ</h2>
+        {faqs.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+      </div>
+      <div class="pg-card">
+        <h2>More daily games</h2>
+        <PartyMoreGames current="/game/guess-the-price-kwacha/" />
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+
+  <style is:global>
+    .gp-play { text-align:center; }
+    .gp-emoji { font-size:3.6rem; line-height:1.1; }
+    .gp-name { font-family:var(--font-display); font-size:1.35rem !important; font-weight:800; margin:.3rem 0 .1rem; }
+    .gp-form { margin-top:.9rem; text-align:left; }
+    .gp-label { font-weight:700; font-size:.85rem; display:block; margin-bottom:.35rem; }
+    .gp-row { display:flex; gap:.5rem; align-items:stretch; }
+    .gp-k { display:grid; place-items:center; padding:0 .8rem; font-weight:800; font-size:1.2rem; background:var(--surface2); border:1px solid var(--border); border-radius:12px; }
+    .gp-row input { flex:1; min-width:0; padding:.75rem .9rem; font:inherit; font-size:1.25rem; font-weight:700; }
+    .gp-reveal { margin-top:1rem; display:flex; flex-direction:column; gap:.5rem; }
+    .gp-answer { font-size:1.1rem; }
+    .gp-answer b { font-family:var(--font-display); font-size:1.5rem; color:var(--accent-text); }
+    .gp-points { font-weight:800; font-size:1.05rem; }
+    .gp-fact { color:var(--muted); line-height:1.55; font-size:.92rem; }
+    .gp-summary { list-style:none; padding:0; width:100%; display:grid; gap:.4rem; text-align:left; }
+    .gp-summary li { display:flex; justify-content:space-between; gap:.6rem; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.5rem .75rem; font-size:.88rem; line-height:1.4; }
+    .gp-summary b { white-space:nowrap; }
+  </style>
+
+  <script>
+    import { PRICE_ITEMS } from '../../../data/kwacha-prices';
+    import { dayNumber, mulberry32, shuffled, load, save, recordDaily, getStreak, timeToNextDay, reducedMotion, sharePicture, shareText } from '../../../scripts/party';
+
+    const NS = 'zw-guess-price-kwacha:v1';
+    const PER_DAY = 5;
+    const today = dayNumber();
+    const items = shuffled(PRICE_ITEMS, mulberry32(today * 4241 + 3)).slice(0, PER_DAY);
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const fmtK = (n: number) => `K${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+
+    /** 100 within 5%, then linear down to 0 at 100% off. */
+    function points(guess: number, real: number) {
+      const off = Math.abs(guess - real) / real;
+      if (off <= 0.05) return 100;
+      return Math.max(0, Math.round(100 * (1 - (off - 0.05) / 0.95)));
+    }
+    const mark = (p: number) => (p >= 80 ? '🟩' : p >= 40 ? '🟨' : '🟥');
+
+    const params = new URLSearchParams(location.search);
+    const fDay = Number.parseInt(params.get('d') ?? '', 10);
+    const fScore = Number.parseInt(params.get('s') ?? '', 10);
+    const friendScore = fDay === today && fScore >= 0 && fScore <= PER_DAY * 100 ? fScore : null;
+
+    interface DaySave { day: number; guesses: number[] }
+    let state = load<DaySave>(`${NS}:day`, { day: today, guesses: [] }, (v) => Array.isArray((v as DaySave).guesses));
+    if (state.day !== today) state = { day: today, guesses: [] };
+    state.guesses = state.guesses.filter((g) => Number.isFinite(g) && g > 0).slice(0, PER_DAY);
+    let current = state.guesses.length;
+    let revealed = false;
+
+    const total = () => state.guesses.reduce((s, g, i) => s + points(g, items[i].price), 0);
+
+    function renderStats() {
+      $('gpDay').textContent = `Day #${today}`;
+      $('gpScore').textContent = String(total());
+      $('gpRound').textContent = `${Math.min(current + 1, PER_DAY)}/${PER_DAY}`;
+      $('gpStreak').textContent = String(getStreak(NS, today).streak);
+    }
+
+    function renderItem() {
+      const it = items[current];
+      revealed = false;
+      $('gpEmoji').textContent = it.emoji;
+      $('gpName').textContent = it.name;
+      $('gpAsOf').textContent = `Average Lusaka price, ${it.asOf}`;
+      const input = $('gpGuess') as HTMLInputElement;
+      input.value = '';
+      input.disabled = false;
+      ($('gpSubmit') as HTMLButtonElement).disabled = false;
+      $('gpErr').textContent = '';
+      $('gpReveal').classList.add('pg-hidden');
+      renderStats();
+      input.focus({ preventScroll: true });
+    }
+
+    function submitGuess() {
+      if (revealed) return;
+      const raw = ($('gpGuess') as HTMLInputElement).value.replace(/[,\sKk]/g, '');
+      const g = Number(raw);
+      if (!raw || !Number.isFinite(g) || g <= 0) { $('gpErr').textContent = 'Type a price in kwacha, like 120.'; return; }
+      if (g > 1_000_000) { $('gpErr').textContent = 'That’s more than a million kwacha. Try a smaller number.'; return; }
+      revealed = true;
+      state.guesses.push(Math.round(g * 100) / 100);
+      save(`${NS}:day`, state);
+      const it = items[current];
+      const p = points(g, it.price);
+      ($('gpGuess') as HTMLInputElement).disabled = true;
+      ($('gpSubmit') as HTMLButtonElement).disabled = true;
+      $('gpErr').textContent = '';
+      $('gpReal').textContent = fmtK(it.price);
+      const diff = g - it.price;
+      $('gpPoints').textContent = `${mark(p)} ${p} points · you were ${diff === 0 ? 'spot on!' : `${fmtK(Math.abs(Math.round(diff * 100) / 100))} too ${diff > 0 ? 'high' : 'low'}`}`;
+      $('gpFact').textContent = it.fact;
+      $('gpNext').textContent = current + 1 < PER_DAY ? 'Next item →' : 'See my score →';
+      $('gpReveal').classList.remove('pg-hidden');
+      renderStats();
+      $('gpNext').focus({ preventScroll: true });
+    }
+
+    function shareMsg() {
+      const marks = state.guesses.map((g, i) => mark(points(g, items[i].price))).join('');
+      const u = new URL('/game/guess-the-price-kwacha/', 'https://zippywidgets.online');
+      u.searchParams.set('d', String(today));
+      u.searchParams.set('s', String(total()));
+      return [`💰 Guess the Price: Kwacha · Day #${today}`, `Score: ${total()}/${PER_DAY * 100} ${marks}`, 'Think you know prices better? Beat me:', u.toString()].join('\n');
+    }
+
+    function showResult(fresh: boolean) {
+      $('gpPlay').classList.add('pg-hidden');
+      $('gpFriendTeaser').classList.add('pg-hidden');
+      const res = $('gpResult');
+      res.classList.remove('pg-hidden');
+      if (fresh) res.classList.add('pg-pop');
+      const t = total();
+      const [icon, head] = t >= 450 ? ['🏆', 'Market master!'] : t >= 350 ? ['🛒', 'Sharp shopper!'] : t >= 200 ? ['🙂', 'Not bad!'] : ['😅', 'Time to visit the market.'];
+      $('gpResultIcon').textContent = icon;
+      $('gpResultTitle').textContent = `${head} ${t}/${PER_DAY * 100}`;
+      const list = $('gpSummary');
+      list.textContent = '';
+      state.guesses.forEach((g, i) => {
+        const li = document.createElement('li');
+        const name = document.createElement('span');
+        name.textContent = `${items[i].emoji} ${items[i].name}`;
+        const b = document.createElement('b');
+        b.textContent = `${fmtK(g)} vs ${fmtK(items[i].price)} ${mark(points(g, items[i].price))}`;
+        li.append(name, b);
+        list.appendChild(li);
+      });
+      if (friendScore !== null) {
+        const f = $('gpFriendResult');
+        f.textContent = '';
+        const b = document.createElement('b');
+        b.textContent = `You ${t} · friend ${friendScore}. `;
+        f.append(b, t > friendScore ? '🏆 You win!' : t < friendScore ? '😤 Your friend wins this time.' : '🤝 A draw!');
+        f.classList.remove('pg-hidden');
+      }
+      $('gpSharePreview').textContent = shareMsg();
+      $('gpNextDay').textContent = `New items in ${timeToNextDay()}.`;
+      renderStats();
+      if (fresh) { res.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); res.focus({ preventScroll: true }); }
+    }
+
+    $('gpForm').addEventListener('submit', (e) => { e.preventDefault(); submitGuess(); });
+    $('gpNext').addEventListener('click', () => {
+      current++;
+      if (current >= PER_DAY) { recordDaily(NS, today); showResult(true); }
+      else renderItem();
+    });
+    $('gpSharePic').addEventListener('click', async () => {
+      $('gpShareMsg').textContent = 'Making your picture…';
+      $('gpShareMsg').textContent = await sharePicture({
+        kicker: `Guess the Price: Kwacha · Day #${today}`,
+        hero: `💰 ${total()}`,
+        title: `I scored ${total()}/${PER_DAY * 100}`,
+        lines: [state.guesses.map((g, i) => mark(points(g, items[i].price))).join(' '), 'Do you know Lusaka prices better?'],
+        colors: ['#f59e0b', '#16a34a'],
+        path: '/game/guess-the-price-kwacha/',
+      }, shareMsg(), `guess-the-price-kwacha-${today}.png`);
+    });
+    $('gpShareText').addEventListener('click', async () => { $('gpShareMsg').textContent = await shareText(shareMsg()); });
+
+    if (friendScore !== null && current < PER_DAY) {
+      $('gpFriendTeaser').textContent = `💪 Your friend scored ${friendScore}/${PER_DAY * 100} today. Can you beat it?`;
+      $('gpFriendTeaser').classList.remove('pg-hidden');
+    }
+    if (current >= PER_DAY) { recordDaily(NS, today); showResult(false); }
+    else renderItem();
+  </script>
+</Layout>

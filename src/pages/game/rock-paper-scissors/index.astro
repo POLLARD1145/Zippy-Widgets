@@ -3,6 +3,7 @@ import Layout from '@layouts/Layout.astro';
 import Nav from '@components/Nav.astro';
 import Footer from '@components/Footer.astro';
 import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
+import GameBar from '@components/GameBar.astro';
 
 const title = 'Rock Paper Scissors Online: Play vs a Smart CPU (Free)';
 const description = 'Play Rock Paper Scissors online against a CPU that learns your patterns on Hard mode. Best of 5, free, no login, works on any phone.';
@@ -56,9 +57,14 @@ const canonical = 'https://zippywidgets.online/game/rock-paper-scissors/';
 </script>
 
 <main>
+<GameBar slug="rock-paper-scissors" name="Rock Paper Scissors" lead="Rock" accent="Paper" tail="Scissors" daily={false}
+  steps={[
+    { icon: '✊', title: 'Pick your move', text: 'Rock beats scissors, scissors beats paper, paper beats rock.' },
+    { icon: '🏁', title: 'First to 3 wins', text: 'A series is best of 5. Draws are replayed and don’t count.' },
+    { icon: '🧠', title: 'Try Hard mode', text: 'Hard CPU studies your habits and counters them. Mix it up!' },
+  ]}
+  keys={['<kbd>R</kbd> or <kbd>1</kbd> rock', '<kbd>P</kbd> or <kbd>2</kbd> paper', '<kbd>S</kbd> or <kbd>3</kbd> scissors', '<kbd>N</kbd> new series']} />
 <div class="game-page">
-
-  <h1 class="game-title">Rock <span>Paper</span> Scissors</h1>
 
   <!-- Difficulty -->
   <div class="diff-tabs" id="diffTabs">
@@ -76,7 +82,7 @@ const canonical = 'https://zippywidgets.online/game/rock-paper-scissors/';
     </div>
     <div class="score-mid">
       <span class="score-sep">—</span>
-      <span class="best-of">Best of 5</span>
+      <span class="best-of">First to 3</span>
       <span class="best-of" id="roundLabel">Round 1</span>
     </div>
     <div class="score-side">
@@ -106,13 +112,13 @@ const canonical = 'https://zippywidgets.online/game/rock-paper-scissors/';
   <!-- Pick buttons -->
   <div class="pick-row" id="pickRow">
     <button class="pick-btn rock"     data-move="rock"     aria-label="Rock">
-      <span class="pb-emoji">✊</span><span class="pb-label">Rock</span>
+      <span class="pb-emoji">✊</span><span class="pb-label">Rock</span><kbd class="pb-key">R</kbd>
     </button>
     <button class="pick-btn paper"    data-move="paper"    aria-label="Paper">
-      <span class="pb-emoji">✋</span><span class="pb-label">Paper</span>
+      <span class="pb-emoji">✋</span><span class="pb-label">Paper</span><kbd class="pb-key">P</kbd>
     </button>
     <button class="pick-btn scissors" data-move="scissors" aria-label="Scissors">
-      <span class="pb-emoji">✌️</span><span class="pb-label">Scissors</span>
+      <span class="pb-emoji">✌️</span><span class="pb-label">Scissors</span><kbd class="pb-key">S</kbd>
     </button>
   </div>
 
@@ -129,14 +135,15 @@ const canonical = 'https://zippywidgets.online/game/rock-paper-scissors/';
   </div>
 
   <!-- Series result card -->
-  <div class="result-card" id="resultCard">
+  <div class="result-card" id="resultCard" role="dialog" aria-modal="true" aria-labelledby="rcTitle">
+    <button class="rps-x" type="button" id="rcClose" aria-label="Close">✕</button>
     <div class="rc-trophy" id="rcTrophy">🏆</div>
     <h2 id="rcTitle">Series over!</h2>
     <p id="rcDesc"></p>
     <div class="share-box" id="shareBox"></div>
     <div class="btn-row">
-      <button class="btn btn-primary"   id="playAgainBtn">▶ Play Again</button>
-      <button class="btn btn-secondary" id="shareBtn">📋 Copy Result</button>
+      <button class="btn btn-primary"   id="playAgainBtn">▶ New series</button>
+      <button class="btn btn-secondary zw-share-btn" id="shareBtn">📤 Share result</button>
     </div>
   </div>
 
@@ -276,6 +283,7 @@ function resolveRound(playerMove) {
 /* ── Handle pick ── */
 function onPick(playerMove) {
   if (seriesOver) return;
+  if (roundNum === 1 && window.ZW && !roundLog.length) ZW.start('rock-paper-scissors');
   setPicksDisabled(true);
 
   /* Show player choice immediately */
@@ -385,9 +393,29 @@ function endSeries() {
     '\n' + gridLine + '\n\n' +
     'zippywidgets.online/game/rock-paper-scissors/';
 
+  lastShare = {
+    slug: 'rock-paper-scissors', title: 'Rock Paper Scissors · ' + (difficulty === 'hard' ? 'Hard CPU' : 'Easy CPU'),
+    headline: (won ? 'I won ' : 'CPU won ') + Math.max(scoreYou, scoreCpu) + '–' + Math.min(scoreYou, scoreCpu),
+    sub: streak >= 2 ? '🔥 ' + streak + ' series in a row' : (won ? 'Beat that!' : 'Rematch?'),
+    grid: [roundLog.map(r => r.outcome === 'win' ? 'g' : r.outcome === 'lose' ? 'r' : 'y').join('')],
+    text: document.getElementById('shareBox').textContent, emoji: trophy
+  };
+  if (window.ZW) { ZW.complete('rock-paper-scissors', { won, summary: scoreYou + '–' + scoreCpu }); ZW.decorate(resultCard, 'rock-paper-scissors'); }
   resultCard.classList.add('visible');
-  resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  document.getElementById('playAgainBtn').focus();
 }
+let lastShare = null;
+document.getElementById('rcClose').addEventListener('click', () => resultCard.classList.remove('visible'));
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+  if (e.key === 'Escape') { resultCard.classList.remove('visible'); return; }
+  const k = e.key.toLowerCase();
+  if (k === 'n' && seriesOver) { document.getElementById('playAgainBtn').click(); return; }
+  const move = { r: 'rock', '1': 'rock', p: 'paper', '2': 'paper', s: 'scissors', '3': 'scissors' }[k];
+  if (!move || resultCard.classList.contains('visible')) return;
+  const btn = document.querySelector('.pick-btn[data-move="' + move + '"]');
+  if (btn && !btn.disabled) btn.click();
+});
 
 /* ── UI helpers ── */
 function setResult(text, cls) {
@@ -469,6 +497,7 @@ document.getElementById('playAgainBtn').addEventListener('click', () => newSerie
 
 /* ── Share ── */
 document.getElementById('shareBtn').addEventListener('click', () => {
+  if (window.ZW && lastShare) { ZW.share(lastShare); return; }
   const text = document.getElementById('shareBox').textContent;
   if (navigator.share) {
     navigator.share({ title: 'Rock Paper Scissors', text }).catch(() => copyFallback(text));
@@ -746,5 +775,18 @@ function toggleMute() {
         @media (min-width: 480px) {
           .game-page { padding: 1.25rem 1rem 3rem; gap: 1.15rem; }
         }
+
+        /* ── Redesign ── */
+        .game-page { gap: .6rem !important; padding-top: .35rem !important; }
+        .score-board { padding: .6rem 1rem !important; }
+        .arena { padding: .8rem 1rem !important; }
+        .combatant-emoji { font-size: clamp(3rem, min(16vw, 9dvh), 4.5rem) !important; }
+        .pick-btn { position: relative; min-height: 92px; }
+        .pick-btn .pb-emoji { font-size: clamp(2rem, 9vw, 2.6rem) !important; }
+        .pb-key { position:absolute; top:.35rem; right:.4rem; font:700 .62rem/1.4 ui-monospace,monospace; padding:0 .3rem; border-radius:4px; border:1px solid var(--border); color:var(--muted); background:var(--surface); }
+        @media (hover: none) { .pb-key { display:none; } }
+        .result-card { position: relative; }
+        .result-card.visible { position:fixed; z-index:500; left:50%; top:50%; transform:translate(-50%,-50%); width:min(420px, calc(100vw - 1.5rem)); max-height:calc(100dvh - 2rem); overflow:auto; box-shadow:0 0 0 100vmax rgba(8,10,20,.6), 0 24px 64px rgba(0,0,0,.4); }
+        .rps-x { position:absolute; top:.6rem; right:.6rem; width:36px; height:36px; border-radius:50%; border:none; background:var(--surface2); color:var(--text); cursor:pointer; }
   </style>
 </Layout>

@@ -1,0 +1,475 @@
+---
+import Layout from '@layouts/Layout.astro';
+import Nav from '@components/Nav.astro';
+import Footer from '@components/Footer.astro';
+import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
+import PartyGameStyles from '@components/PartyGameStyles.astro';
+import PartyMoreGames from '@components/PartyMoreGames.astro';
+import GameBar from '@components/GameBar.astro';
+
+const title = 'One Word Story: Pass-the-Phone Party Game Online';
+const description = 'Build a story with friends, one word at a time. Pass the phone, follow the twist cards, then read the chaos out loud. Free, no login, works offline.';
+const canonical = 'https://zippywidgets.online/game/one-word-story/';
+const ogImage = 'https://zippywidgets.online/og/one-word-story.jpg';
+
+const faqs = [
+  { q: 'How many people can play?', a: 'From 1 to 8 people on one phone or computer. Playing alone? Add 🤖 Zippy as a player and it will throw in its own silly words.' },
+  { q: 'What is secret mode?', a: 'In secret mode each player sees only the last word before adding theirs. Nobody knows the full story until the end, which makes it much funnier.' },
+  { q: 'What are twist cards?', a: 'Every few words a twist card appears, such as “next word must be an animal”. Following it is up to your group.' },
+  { q: 'Is my story uploaded anywhere?', a: 'No. Stories stay in your browser. Nothing leaves your device unless you choose to share the picture or text yourself.' },
+];
+---
+
+<Layout title={title} description={description} canonical={canonical} ogImage={ogImage}>
+  <Fragment slot="head">
+    <BreadcrumbSchema items={[
+      { name: 'Home', item: 'https://zippywidgets.online/' },
+      { name: 'Games', item: 'https://zippywidgets.online/game/' },
+      { name: 'One Word Story', item: canonical },
+    ]} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'VideoGame',
+      name: 'One Word Story',
+      description: 'A free pass-the-phone party game: build a story together one word at a time, with a daily opening line and twist cards.',
+      url: canonical,
+      image: ogImage,
+      inLanguage: 'en',
+      datePublished: '2026-12-20',
+      isAccessibleForFree: true,
+      gamePlatform: 'Web Browser',
+      genre: ['Party Game', 'Word Game', 'Storytelling'],
+      playMode: ['MultiPlayer', 'SinglePlayer'],
+      publisher: { '@type': 'Organization', name: 'ZippyWidgets', url: 'https://zippywidgets.online/' },
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    })} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    })} />
+  </Fragment>
+  <PartyGameStyles />
+
+  <Nav />
+  <GameBar slug="one-word-story" name="One Word Story" lead="One Word" accent="Story" sound={false} daily={false}
+  steps={[
+    { icon: '👥', title: 'Add the players', text: 'Type everyone’s names. Playing alone? Add 🤖 Zippy.' },
+    { icon: '✍️', title: 'One word each', text: 'Start from today’s opening line, add one word, then pass the phone.' },
+    { icon: '📣', title: 'Read it out loud', text: 'When the story is done, read the chaos aloud and share it.' },
+  ]} />
+
+  <main>
+    <div class="pg-page ows" style="--pg-grad:linear-gradient(135deg,#38bdf8,#2dd4a7);">
+      <header class="pg-head">
+        <div class="pg-badge">📜 <b id="owDay">Day #—</b> · New opening line daily</div>
+        <p class="pg-sub">Pass the phone. Everyone adds one word. Read the chaos out loud at the end.</p>
+      </header>
+
+      <!-- Setup -->
+      <section class="pg-card" id="owSetup">
+        <div class="pg-step-label">Today’s opening line</div>
+        <p class="ow-opener" id="owOpener">…</p>
+
+        <h2 class="ow-h">Who’s playing?</h2>
+        <div class="ow-players" id="owPlayers"></div>
+        <div class="pg-btn-row ow-left">
+          <button type="button" class="pg-btn" id="owAddPlayer">➕ Add player</button>
+        </div>
+        <label class="ow-check"><input type="checkbox" id="owZippy" /> Add 🤖 Zippy as a player (great for playing alone)</label>
+        <label class="ow-check"><input type="checkbox" id="owSecret" checked /> Secret mode: only see the last word</label>
+        <label class="ow-field">Story length
+          <select id="owLength">
+            <option value="20">Short: 20 words</option>
+            <option value="35" selected>Medium: 35 words</option>
+            <option value="60">Long: 60 words</option>
+          </select>
+        </label>
+        <p class="pg-msg bad" id="owSetupMsg" role="alert"></p>
+        <div class="pg-btn-row"><button type="button" class="pg-btn primary" id="owStart">▶ Start the story</button></div>
+      </section>
+
+      <!-- Play -->
+      <section class="pg-card pg-hidden" id="owPlay">
+        <div class="ow-turn" id="owTurn" aria-live="polite"></div>
+        <div class="ow-progress" aria-hidden="true"><div id="owProgress"></div></div>
+        <p class="pg-next" id="owLeft"></p>
+        <div class="ow-sofar" id="owSoFar" aria-live="polite"></div>
+        <div class="ow-twist pg-hidden" id="owTwist" role="status"></div>
+        <form class="ow-form" id="owForm" autocomplete="off">
+          <label for="owWord" class="ow-label">Your word</label>
+          <div class="ow-row">
+            <input id="owWord" name="word" maxlength="24" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-describedby="owWordMsg" />
+            <button type="submit" class="pg-btn primary">Add</button>
+          </div>
+          <p class="pg-msg bad" id="owWordMsg" role="alert"></p>
+        </form>
+        <div class="pg-btn-row">
+          <button type="button" class="pg-btn" id="owUndo">↩ Undo last word</button>
+          <button type="button" class="pg-btn" id="owFinish">🏁 End story now</button>
+        </div>
+      </section>
+
+      <!-- Reveal -->
+      <section class="pg-card pg-result pg-hidden" id="owReveal" tabindex="-1">
+        <div class="pg-big">📜</div>
+        <h2>Your story</h2>
+        <p class="ow-story" id="owStory"></p>
+        <ul class="ow-legend" id="owLegend" aria-label="Who wrote what"></ul>
+        <div class="pg-btn-row">
+          <button type="button" class="pg-btn primary" id="owRead">🔊 Read it aloud</button>
+          <button type="button" class="pg-btn" id="owSharePic">📸 Share picture</button>
+          <button type="button" class="pg-btn" id="owShareText">💬 Share text</button>
+          <button type="button" class="pg-btn" id="owAgain">🔁 New story</button>
+        </div>
+        <p class="pg-msg" id="owShareMsg" role="status"></p>
+      </section>
+
+      <section class="pg-card pg-hidden" id="owBook">
+        <h2>Your story book</h2>
+        <p class="pg-next">Your last five stories, saved only on this device.</p>
+        <ol class="ow-book" id="owBookList"></ol>
+      </section>
+    </div>
+
+    <section class="pg-seo">
+      <div class="pg-card">
+        <h2>How to play One Word Story</h2>
+        <ol>
+          <li>Add the players’ names. Playing alone? Add 🤖 Zippy.</li>
+          <li>Start from today’s opening line. It’s the same for everyone, so you can compare stories with other groups.</li>
+          <li>Take turns adding exactly one word, then pass the phone. In secret mode you only see the last word.</li>
+          <li>Follow the twist cards when they appear, if your group agrees.</li>
+          <li>When the story is done, read it aloud and share it with whoever wasn’t there.</li>
+        </ol>
+      </div>
+      <div class="pg-card">
+        <h2>Tips for a funnier story</h2>
+        <ul>
+          <li>Small words like “and”, “but” and “suddenly” keep the story moving.</li>
+          <li>Add punctuation to your word, like “banana.” or “STOP!”, to end a sentence.</li>
+          <li>Secret mode works best with 3 or more players.</li>
+          <li>Great for classrooms, road trips, family dinners and team icebreakers.</li>
+        </ul>
+      </div>
+      <div class="pg-card">
+        <h2>FAQ</h2>
+        {faqs.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+      </div>
+      <div class="pg-card">
+        <h2>More daily games</h2>
+        <PartyMoreGames current="/game/one-word-story/" />
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+
+  <style is:global>
+    .ow-opener { font-family:var(--font-display); font-size:1.25rem; font-weight:700; line-height:1.4; text-align:center; margin:.2rem 0 .6rem; }
+    .ow-h { margin-top:.8rem; }
+    .ow-players { display:grid; gap:.5rem; }
+    .ow-player { display:flex; gap:.5rem; align-items:center; }
+    .ow-player .ow-dot { flex:none; width:14px; height:14px; border-radius:50%; }
+    .ow-player input { flex:1; min-width:0; padding:.6rem .75rem; font:inherit; }
+    .ow-player button { flex:none; }
+    .ow-left { justify-content:flex-start; margin:.6rem 0; }
+    .ow-check { display:flex; gap:.55rem; align-items:flex-start; margin:.45rem 0; font-size:.93rem; line-height:1.45; cursor:pointer; }
+    .ow-check input { margin-top:.2rem; width:18px; height:18px; accent-color:var(--accent); }
+    .ow-field { display:flex; flex-direction:column; gap:.35rem; font-weight:650; font-size:.9rem; margin:.6rem 0; }
+    .ow-field select { padding:.6rem .75rem; font:inherit; }
+    .ow-turn { text-align:center; font-family:var(--font-display); font-weight:800; font-size:1.35rem; }
+    .ow-progress { height:8px; background:var(--surface2); border-radius:99px; overflow:hidden; margin:.6rem 0 .3rem; }
+    .ow-progress div { height:100%; width:0; background:var(--grad); transition:width .3s; }
+    .ow-sofar { background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:.85rem 1rem; font-size:1.05rem; line-height:1.6; margin:.6rem 0; min-height:3.2em; }
+    .ow-sofar .ow-dim { color:var(--muted); }
+    .ow-twist { background:rgba(245,158,11,.14); border:1px dashed var(--accent2); border-radius:12px; padding:.6rem .85rem; font-weight:700; text-align:center; margin-bottom:.6rem; }
+    .ow-label { font-weight:700; font-size:.85rem; display:block; margin-bottom:.35rem; }
+    .ow-row { display:flex; gap:.5rem; }
+    .ow-row input { flex:1; min-width:0; padding:.75rem .9rem; font:inherit; font-size:1.1rem; }
+    .ow-story { text-align:left; font-size:1.12rem !important; line-height:1.8 !important; color:var(--text) !important; }
+    .ow-story span { border-bottom:3px solid var(--c); padding-bottom:1px; }
+    .ow-legend { list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center; }
+    .ow-legend li { display:flex; align-items:center; gap:.35rem; font-size:.82rem; font-weight:650; background:var(--surface2); border:1px solid var(--border); border-radius:99px; padding:.25rem .65rem; }
+    .ow-legend i { width:12px; height:3px; border-radius:2px; background:var(--c); display:inline-block; }
+    .ow-book { display:flex; flex-direction:column; gap:.6rem; padding-left:1.2rem; line-height:1.6; }
+    @media (prefers-reduced-motion: reduce) { .ow-progress div { transition:none; } }
+  </style>
+
+  <script>
+    import { OPENERS, TWISTS, ZIPPY_WORDS } from '../../../data/one-word-story';
+    import { dayNumber, dailyItem, mulberry32, load, save, reducedMotion, sharePicture, shareText } from '../../../scripts/party';
+
+    const NS = 'zw-one-word-story:v1';
+    const MAX_PLAYERS = 8;
+    const TWIST_EVERY = 6;
+    const ZIPPY = '🤖 Zippy';
+    const COLORS = ['#3b82f6', '#f59e0b', '#22c55e', '#ec4899', '#a78bfa', '#14b8a6', '#ef4444', '#eab308', '#94a3b8'];
+    const WORD_RE = /^["“‘(]?[\p{L}\p{N}][\p{L}\p{N}'’\-]*[.,!?;:…"”’)]*$/u;
+
+    const today = dayNumber();
+    const opener = dailyItem(OPENERS, today);
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+    interface Word { w: string; p: number }
+    interface Game { day: number; opener: string; players: string[]; target: number; secret: boolean; words: Word[] }
+    interface Saved { day: number; opener: string; players: string[]; words: Word[] }
+
+    const isGame = (v: unknown) => {
+      const g = v as Game;
+      return Array.isArray(g.players) && Array.isArray(g.words) && typeof g.opener === 'string' && Number.isFinite(g.target)
+        && g.players.length >= 1 && g.players.length <= MAX_PLAYERS + 1 && g.words.every((w) => typeof w.w === 'string' && Number.isInteger(w.p));
+    };
+    let game: Game | null = load<Game | null>(`${NS}:game`, null as unknown as Game, isGame);
+    if (game && !isGame(game)) game = null;
+    let book = load<Saved[]>(`${NS}:book`, [], (v) => Array.isArray(v));
+    let zippyTimer: number | undefined;
+
+    // ── Setup ──
+    function addPlayerRow(name = '') {
+      const box = $('owPlayers');
+      const n = box.childElementCount;
+      if (n >= MAX_PLAYERS) return;
+      const row = document.createElement('div');
+      row.className = 'ow-player';
+      const dot = document.createElement('span');
+      dot.className = 'ow-dot';
+      dot.style.background = COLORS[n];
+      dot.setAttribute('aria-hidden', 'true');
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.maxLength = 20;
+      input.placeholder = `Player ${n + 1}`;
+      input.value = name;
+      input.setAttribute('aria-label', `Player ${n + 1} name`);
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'pg-btn';
+      rm.textContent = '✕';
+      rm.setAttribute('aria-label', `Remove player ${n + 1}`);
+      rm.addEventListener('click', () => { if (box.childElementCount > 1) { row.remove(); recolour(); } });
+      row.append(dot, input, rm);
+      box.appendChild(row);
+      ($('owAddPlayer') as HTMLButtonElement).disabled = box.childElementCount >= MAX_PLAYERS;
+    }
+    function recolour() {
+      $('owPlayers').querySelectorAll<HTMLElement>('.ow-player').forEach((row, i) => {
+        (row.querySelector('.ow-dot') as HTMLElement).style.background = COLORS[i];
+        const inp = row.querySelector('input') as HTMLInputElement;
+        inp.placeholder = `Player ${i + 1}`;
+        inp.setAttribute('aria-label', `Player ${i + 1} name`);
+      });
+      ($('owAddPlayer') as HTMLButtonElement).disabled = $('owPlayers').childElementCount >= MAX_PLAYERS;
+    }
+
+    function startGame() {
+      const names = [...$('owPlayers').querySelectorAll<HTMLInputElement>('input')].map((i, n) => i.value.trim().slice(0, 20) || `Player ${n + 1}`);
+      if (($('owZippy') as HTMLInputElement).checked) names.push(ZIPPY);
+      if (names.length < 2) {
+        $('owSetupMsg').textContent = 'Add a second player, or tick “Add 🤖 Zippy” to play alone.';
+        return;
+      }
+      $('owSetupMsg').textContent = '';
+      game = {
+        day: today, opener, players: names,
+        target: Number(($('owLength') as HTMLSelectElement).value) || 35,
+        secret: ($('owSecret') as HTMLInputElement).checked,
+        words: [],
+      };
+      persist();
+      showPlay();
+    }
+
+    function persist() { save(`${NS}:game`, game); }
+
+    // ── Play ──
+    function showPlay() {
+      $('owSetup').classList.add('pg-hidden');
+      $('owReveal').classList.add('pg-hidden');
+      $('owPlay').classList.remove('pg-hidden');
+      renderTurn();
+    }
+
+    function currentPlayer() { return game!.words.length % game!.players.length; }
+
+    function twistFor(index: number): string | null {
+      if (index === 0 || index % TWIST_EVERY !== 0) return null;
+      const rng = mulberry32(today * 977 + index);
+      return TWISTS[Math.floor(rng() * TWISTS.length)];
+    }
+
+    function renderTurn() {
+      const g = game!;
+      clearTimeout(zippyTimer);
+      const p = currentPlayer();
+      const name = g.players[p];
+      const turn = $('owTurn');
+      turn.textContent = `${name}’s turn`;
+      turn.style.color = COLORS[p];
+      const left = g.target - g.words.length;
+      $('owLeft').textContent = `${left} word${left === 1 ? '' : 's'} left`;
+      $('owProgress').style.width = `${(g.words.length / g.target) * 100}%`;
+
+      const so = $('owSoFar');
+      so.textContent = '';
+      if (g.secret && g.words.length > 0) {
+        const dim = document.createElement('span');
+        dim.className = 'ow-dim';
+        dim.textContent = '… ';
+        so.append(dim, g.words[g.words.length - 1].w);
+      } else {
+        so.textContent = [g.opener, ...g.words.map((w) => w.w)].join(' ');
+      }
+
+      const tw = twistFor(g.words.length);
+      $('owTwist').textContent = tw ? `🃏 Twist card: ${tw}` : '';
+      $('owTwist').classList.toggle('pg-hidden', !tw);
+      ($('owUndo') as HTMLButtonElement).disabled = g.words.length === 0;
+
+      const input = $('owWord') as HTMLInputElement;
+      const isZippy = name === ZIPPY;
+      input.disabled = isZippy;
+      input.value = '';
+      $('owWordMsg').textContent = '';
+      if (isZippy) {
+        input.placeholder = 'Zippy is thinking…';
+        zippyTimer = window.setTimeout(() => {
+          const w = ZIPPY_WORDS[Math.floor(Math.random() * ZIPPY_WORDS.length)];
+          addWord(w);
+        }, reducedMotion() ? 300 : 900);
+      } else {
+        input.placeholder = 'Type one word';
+        input.focus({ preventScroll: true });
+      }
+    }
+
+    function addWord(raw: string) {
+      const g = game!;
+      const w = raw.trim();
+      const msg = $('owWordMsg');
+      if (!w) { msg.textContent = 'Type a word first.'; return; }
+      if (/\s/.test(w)) { msg.textContent = 'Just one word, please. No spaces.'; return; }
+      if (!WORD_RE.test(w)) { msg.textContent = 'Use letters or numbers, with punctuation only at the end.'; return; }
+      g.words.push({ w, p: currentPlayer() });
+      persist();
+      if (g.words.length >= g.target) reveal(true);
+      else renderTurn();
+    }
+
+    // ── Reveal ──
+    function storyText(g: { opener: string; words: Word[] }) {
+      let t = [g.opener, ...g.words.map((w) => w.w)].join(' ');
+      if (!/[.!?…]["”’)]?$/.test(t)) t += '.';
+      return t;
+    }
+
+    function reveal(fresh: boolean) {
+      const g = game!;
+      clearTimeout(zippyTimer);
+      $('owPlay').classList.add('pg-hidden');
+      const res = $('owReveal');
+      res.classList.remove('pg-hidden');
+      if (fresh) res.classList.add('pg-pop');
+
+      const story = $('owStory');
+      story.textContent = '';
+      story.append(g.opener);
+      g.words.forEach((w, i) => {
+        story.append(' ');
+        const s = document.createElement('span');
+        s.textContent = w.w + (i === g.words.length - 1 && !/[.!?…]["”’)]?$/.test(w.w) ? '.' : '');
+        s.style.setProperty('--c', COLORS[w.p]);
+        s.title = g.players[w.p];
+        story.appendChild(s);
+      });
+
+      const legend = $('owLegend');
+      legend.textContent = '';
+      g.players.forEach((name, i) => {
+        const li = document.createElement('li');
+        const mark = document.createElement('i');
+        mark.style.setProperty('--c', COLORS[i]);
+        const count = g.words.filter((w) => w.p === i).length;
+        li.append(mark, `${name}: ${count} word${count === 1 ? '' : 's'}`);
+        legend.appendChild(li);
+      });
+
+      if (fresh && g.words.length > 0) {
+        book = [{ day: g.day, opener: g.opener, players: g.players, words: g.words }, ...book].slice(0, 5);
+        save(`${NS}:book`, book);
+        renderBook();
+      }
+      if (!('speechSynthesis' in window)) $('owRead').classList.add('pg-hidden');
+      if (fresh) { res.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); res.focus({ preventScroll: true }); }
+    }
+
+    function renderBook() {
+      const list = $('owBookList');
+      list.textContent = '';
+      for (const s of book) {
+        const li = document.createElement('li');
+        li.textContent = storyText(s);
+        list.appendChild(li);
+      }
+      $('owBook').classList.toggle('pg-hidden', book.length === 0);
+    }
+
+    function shareMsg() {
+      return `📜 Our One Word Story (Day #${game!.day}):\n\n“${storyText(game!)}”\n\nMake your own: https://zippywidgets.online/game/one-word-story/`;
+    }
+
+    // ── Wire up ──
+    $('owDay').textContent = `Day #${today}`;
+    $('owOpener').textContent = `“${opener}…”`;
+    addPlayerRow();
+    addPlayerRow();
+    $('owAddPlayer').addEventListener('click', () => addPlayerRow());
+    $('owStart').addEventListener('click', startGame);
+    $('owForm').addEventListener('submit', (e) => { e.preventDefault(); addWord(($('owWord') as HTMLInputElement).value); });
+    $('owUndo').addEventListener('click', () => {
+      const g = game!;
+      // Undo back past Zippy's word too, so a human gets their turn back.
+      do { g.words.pop(); } while (g.words.length && g.players[currentPlayer()] === ZIPPY);
+      persist();
+      renderTurn();
+    });
+    $('owFinish').addEventListener('click', () => {
+      if (game!.words.length === 0) { $('owWordMsg').textContent = 'Add at least one word first.'; return; }
+      reveal(true);
+    });
+    $('owAgain').addEventListener('click', () => {
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      game = null;
+      save(`${NS}:game`, null);
+      $('owReveal').classList.add('pg-hidden');
+      $('owSetup').classList.remove('pg-hidden');
+      $('owSetup').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    });
+    $('owRead').addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(storyText(game!));
+      u.rate = 0.95;
+      speechSynthesis.speak(u);
+    });
+    $('owSharePic').addEventListener('click', async () => {
+      $('owShareMsg').textContent = 'Making your picture…';
+      $('owShareMsg').textContent = await sharePicture({
+        kicker: `One Word Story · Day #${game!.day}`,
+        hero: '📜',
+        title: `By ${game!.players.length} storytellers`,
+        lines: [`“${storyText(game!)}”`],
+        colors: ['#0ea5e9', '#14b8a6'],
+        path: '/game/one-word-story/',
+        longText: true,
+      }, shareMsg(), `one-word-story-${game!.day}.png`);
+    });
+    $('owShareText').addEventListener('click', async () => { $('owShareMsg').textContent = await shareText(shareMsg()); });
+    window.addEventListener('pagehide', () => clearTimeout(zippyTimer));
+
+    renderBook();
+    // Resume an unfinished story from today; finished or older ones go to the setup screen.
+    if (game && game.words.length < game.target && game.day === today) showPlay();
+    else game = null;
+  </script>
+</Layout>

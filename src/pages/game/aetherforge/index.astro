@@ -3,6 +3,7 @@ import Layout from '@layouts/Layout.astro';
 import Nav from '@components/Nav.astro';
 import Footer from '@components/Footer.astro';
 import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
+import GameBar from '@components/GameBar.astro';
 
 const title = 'AetherForge: Free Browser Roguelike Deckbuilder (No Login)';
 const description = 'Play AetherForge instantly in your browser. A free, daily roguelike card game with zero signups or logins required. Forge element combos and beat the daily seed!';
@@ -54,11 +55,19 @@ const canonical = 'https://zippywidgets.online/game/aetherforge/';
        data-full-width-responsive="true"></ins>
 </div>
 
+<GameBar slug="aetherforge" name="AetherForge" accent="AetherForge" tail="· Chrono-Deck"
+  steps={[
+    { icon: '🃏', title: 'Tap cards to play them', text: 'Tap a card in your hand and it jumps into the right slot. Tap it again (or ✕ on the slot) to take it back.' },
+    { icon: '🔥', title: 'Core slots 1–3', text: 'Fire adds its value. Water doubles a Fire next to it. Earth carries its value to your next turn.' },
+    { icon: '⚡', title: 'Catalyst slot 4', text: 'Volt multiplies your core total. Void flips values: each card scores (10 − value) × 10.' },
+    { icon: '👹', title: 'Beat 5 bosses', text: 'Press Forge. If your Aether Power reaches the boss’s Defense before turns run out, you win and pick a new card.' },
+  ]} />
+
 <!-- ════════════════════════════════════
      TITLE SCREEN
 ════════════════════════════════════ -->
 <div id="title-screen" class="screen active">
-  <h1 class="title-logo">AetherForge</h1>
+  <div class="title-logo" aria-hidden="true">AetherForge</div>
   <div class="title-sub">Chrono-Deck · Daily Challenge</div>
 
   <div class="daily-badge">
@@ -122,7 +131,7 @@ const canonical = 'https://zippywidgets.online/game/aetherforge/';
 
     <!-- Board -->
     <div class="board-wrap">
-      <div class="board-label">Battle Board — click a card in hand, then click a slot</div>
+      <div class="board-label">Battle board · tap cards in your hand to place them</div>
       <div class="board-slots" id="board-slots">
         <div class="slot" id="slot-0" onclick="placeCard(0)">
           <span class="slot-num">Slot 1</span>
@@ -143,15 +152,6 @@ const canonical = 'https://zippywidgets.online/game/aetherforge/';
       </div>
     </div>
 
-    <!-- Action row -->
-    <div class="action-row">
-      <div style="display:flex;gap:.6rem;">
-        <button class="btn forge-btn" id="forge-btn" onclick="forge()" disabled>⚡ Forge</button>
-        <button class="btn clear-btn btn" onclick="clearBoard()">✕ Clear</button>
-      </div>
-      <div id="carry-info" style="font-size:.78rem;color:var(--earth);display:none;">🌿 Earth carry: +<span id="carry-val">0</span></div>
-    </div>
-
     <!-- Combat log -->
     <div class="combat-log" id="combat-log">
       <span class="log-line info">Awaiting your first forge…</span>
@@ -164,6 +164,15 @@ const canonical = 'https://zippywidgets.online/game/aetherforge/';
         <span id="hand-count" style="color:var(--muted);">5 cards</span>
       </div>
       <div class="hand-cards" id="hand-cards"></div>
+      <!-- Action row -->
+    <div class="action-row">
+      <div style="display:flex;gap:.6rem;">
+        <button class="btn forge-btn" id="forge-btn" onclick="forge()" disabled>⚡ Forge</button>
+        <button class="btn clear-btn btn" onclick="clearBoard()">✕ Clear</button>
+      </div>
+      <div id="carry-info" style="font-size:.78rem;color:var(--earth);display:none;">🌿 Earth carry: +<span id="carry-val">0</span></div>
+    </div>
+
     </div>
 
   </div>
@@ -193,7 +202,8 @@ const canonical = 'https://zippywidgets.online/game/aetherforge/';
     <div class="verified-badge" id="verified-url">—</div>
     <p style="font-size:.75rem;">Share this URL to prove your verified finish.</p>
     <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
-      <button class="btn btn-primary" onclick="copyVictoryUrl()">📋 Copy URL</button>
+      <button class="btn btn-primary zw-share-btn" onclick="shareRun(true)">📤 Share result</button>
+      <button class="btn btn-secondary" onclick="copyVictoryUrl()">🔗 Copy proof link</button>
       <button class="btn btn-secondary" onclick="backToTitle()">🏠 Home</button>
     </div>
   </div>
@@ -207,6 +217,7 @@ const canonical = 'https://zippywidgets.online/game/aetherforge/';
     <p id="defeat-msg">You ran out of turns. Better luck tomorrow.</p>
     <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
       <button class="btn btn-primary" onclick="startRun()">🔄 Try Again</button>
+      <button class="btn btn-secondary zw-share-btn" onclick="shareRun(false)">📤 Share</button>
       <button class="btn btn-secondary" onclick="backToTitle()">🏠 Home</button>
     </div>
   </div>
@@ -451,7 +462,7 @@ function buildVictoryUrl(seed, score, history) {
   let hash = 0;
   for (let i = 0; i < raw.length; i++) hash = (hash * 31 + raw.charCodeAt(i)) & 0xFFFFFF;
   const code = hash.toString(16).padStart(6, '0');
-  const base = window.location.href.split('?')[0];
+  const base = 'https://zippywidgets.online/game/aetherforge/';
   return `${base}?victory=${seed}-score${score}-${code}`;
 }
 
@@ -512,7 +523,9 @@ function renderHand() {
     const isUsed = G.board.some(s => s && s.id === card.id);
     const isSel  = G.selectedCard && G.selectedCard.id === card.id;
     const t = CARD_TYPES[card.type];
-    const div = document.createElement('div');
+    const div = document.createElement('button');
+    div.type = 'button';
+    div.setAttribute('aria-label', `${t.label} ${card.value}${isUsed ? ', on the board' : ''}`);
     div.className = `card-item ${t.css}${isUsed ? ' used' : ''}${isSel ? ' selected' : ''}`;
     div.innerHTML = `<span class="emoji">${t.emoji}</span><span class="value">${card.value}</span><span class="type">${t.label}</span>`;
     div.onclick = () => selectCard(card);
@@ -560,8 +573,18 @@ function updatePower() {
 
 // ── Interactions ───────────────────────────────────────────────────────────
 function selectCard(card) {
-  if (G.board.some(s => s && s.id === card.id)) return; // already placed
+  // Tapping a card already on the board takes it back.
+  const onBoard = G.board.findIndex(s => s && s.id === card.id);
+  if (onBoard !== -1) { G.board[onBoard] = null; G.selectedCard = null; renderBoard(); renderHand(); saveRun(); return; }
+  // Otherwise drop it straight into the first open slot that fits.
+  const t = CARD_TYPES[card.type];
+  let target = -1;
+  if (t.slot === 'catalyst') target = 3;
+  else { const f = [0, 1, 2].find(i => !G.board[i]); target = f === undefined ? -1 : f; }
+  if (target !== -1) { G.selectedCard = card; placeCard(target); return; }
+  // Core slots are full: select it, then tap a slot to swap.
   G.selectedCard = (G.selectedCard && G.selectedCard.id === card.id) ? null : card;
+  if (G.selectedCard) log('Core slots are full. Tap a slot to swap this card in.', 'info');
   renderHand();
 }
 
@@ -686,7 +709,19 @@ function pickReward(card) {
 }
 
 // ── Victory ────────────────────────────────────────────────────────────────
+function shareRun(won) {
+  const beaten = won ? 5 : G.bossIndex;
+  ZW.share({
+    slug: 'aetherforge', title: 'AetherForge · Daily Run',
+    headline: won ? `Score ${G.totalScore}` : `Beat ${beaten} of 5 bosses`,
+    sub: won ? 'All 5 bosses defeated' : `Score ${G.totalScore}`,
+    grid: [Array.from({ length: 5 }, (_, i) => i < beaten ? 'g' : (i === beaten && !won ? 'r' : '.')).join('')],
+    text: `⚗️ AetherForge daily run\n${won ? '🌟 All 5 bosses down' : '💀 Beat ' + beaten + '/5 bosses'} · Score ${G.totalScore}\n${'🟩'.repeat(beaten)}${won ? '' : '🟥' + '⬜'.repeat(Math.max(0, 4 - beaten))}\nzippywidgets.online/game/aetherforge/`,
+    emoji: won ? '🌟' : '💀'
+  });
+}
 function showVictory() {
+  if (window.ZW) { ZW.complete('aetherforge', { won: true, summary: 'Score ' + G.totalScore }); ZW.decorate(document.querySelector('#victory-overlay .modal'), 'aetherforge'); }
   recordWin(G.totalScore, G.seed);
   localStorage.removeItem('af_run');
   const url = buildVictoryUrl(G.seed, G.totalScore, G.choiceHistory);
@@ -702,6 +737,7 @@ function copyVictoryUrl() {
 
 // ── Defeat ────────────────────────────────────────────────────────────────
 function showDefeat() {
+  if (window.ZW) { ZW.complete('aetherforge', { won: false, summary: 'Boss ' + (G.bossIndex + 1) + '/5' }); ZW.decorate(document.querySelector('#defeat-overlay .modal'), 'aetherforge'); }
   localStorage.removeItem('af_run');
   const boss = G.bosses[G.bossIndex];
   document.getElementById('defeat-msg').textContent =
@@ -711,6 +747,8 @@ function showDefeat() {
 
 // ── Run Management ─────────────────────────────────────────────────────────
 function startRun() {
+  if (window.ZW) ZW.start('aetherforge');
+  document.getElementById('defeat-overlay').classList.remove('active');
   localStorage.removeItem('af_run');
   G = freshState();
   drawHand();
@@ -767,7 +805,7 @@ function loadTitleScreen() {
   document.getElementById('resume-btn').style.display = saved ? '' : 'none';
 }
 
-function showHowTo()  { document.getElementById('howto-overlay').classList.add('active'); }
+function showHowTo() { if (window.ZW) { ZW.open('help'); return; } document.getElementById('howto-overlay').classList.add('active'); }
 function closeHowTo() { document.getElementById('howto-overlay').classList.remove('active'); }
 
 // ── Victory URL on load ────────────────────────────────────────────────────
@@ -784,7 +822,7 @@ function checkVictoryParam() {
 
 function shareSeed() {
   const seed = getDailySeed();
-  const url  = window.location.href.split('?')[0];
+  const url  = 'https://zippywidgets.online/game/aetherforge/';
   const text = `Can you beat today's AetherForge challenge? Play the exact same daily seed — no login needed: ${url}  (Seed: ${seed})`;
   navigator.clipboard.writeText(text).then(() => {
     alert('Copied! Paste anywhere to challenge your friends.');
@@ -853,7 +891,7 @@ checkVictoryParam();
   <div style="background:#161628;border:1px solid #2e2e52;border-radius:12px;padding:1.5rem;display:flex;flex-direction:column;gap:1rem;">
     <h2 style="font-size:1.05rem;font-weight:800;color:#e8e8ff;">What is AetherForge: Chrono-Deck?</h2>
     <p>AetherForge: Chrono-Deck is a <strong style="color:#e8e8ff;">free browser roguelike deckbuilder</strong> — no login, no download, no signup required. Open the page and play instantly. It is one of the few <strong style="color:#e8e8ff;">online card games with no login</strong> that offers a fully synchronized global daily challenge: every player in the world faces the exact same 5 bosses, with the same card drops, generated from today's date as a seed.</p>
-    <p>If you enjoy games like <strong style="color:#e8e8ff;">Balatro in the browser</strong>, daily puzzle games like Wordle, or classic roguelikes — AetherForge is designed for you. Each run takes 5–15 minutes and resets daily.</p>
+    <p>If you enjoy games like <strong style="color:#e8e8ff;">Balatro in the browser</strong>, daily word puzzles like Letterlock, or classic roguelikes — AetherForge is designed for you. Each run takes 5–15 minutes and resets daily.</p>
   </div>
 
   <div style="background:#161628;border:1px solid #2e2e52;border-radius:12px;padding:1.5rem;display:flex;flex-direction:column;gap:1rem;">
@@ -1154,5 +1192,26 @@ checkVictoryParam();
         .ad-slot-game ins { display: block; width: 100%; }
     
         /* Legacy max-width overrides removed — now mobile-first via min-width above */
+
+        /* ── Redesign ── */
+        .zw-bar { max-width: 780px; }
+        .screen { min-height: auto !important; padding-top: .5rem !important; flex-shrink: 0 !important; overflow: visible !important; justify-content: flex-start !important; }
+        #title-screen { min-height: calc(100dvh - 140px) !important; }
+        .game-wrap { gap: .55rem !important; }
+        .board-label { text-transform:none !important; letter-spacing:0 !important; font-size:.78rem !important; }
+        .slot { min-height: 76px; }
+        .card-item { font-family: inherit; color: inherit; }
+        .card-item:focus-visible { outline: 3px solid var(--accent, #7c6af7); outline-offset: 2px; }
+        .card-item.used { opacity: .35; }
+        .hand-wrap { position: sticky; bottom: 0; z-index: 20; box-shadow: 0 -8px 24px rgba(0,0,0,.12); padding: .6rem .7rem calc(.6rem + env(safe-area-inset-bottom)) !important; }
+        .hand-wrap .hand-label { margin-bottom: .35rem; }
+        .hand-wrap .action-row { margin-top: .55rem; display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+        .hand-wrap .action-row > div:first-child { flex: 1; }
+        .hand-wrap .forge-btn { flex: 1; min-height: 48px; font-size: 1rem; }
+        .hand-cards { flex-wrap: nowrap !important; overflow-x: auto; justify-content: flex-start !important; padding-bottom: 2px; scroll-snap-type: x proximity; }
+        .hand-cards .card-item { flex: 0 0 auto !important; min-width: 54px; padding: .5rem .35rem !important; scroll-snap-align: start; }
+        @media (min-width: 560px) { .hand-cards { justify-content: center !important; } }
+        .combat-log { max-height: 84px; overflow: auto; }
+        .overlay .modal { max-height: calc(100dvh - 2rem); overflow: auto; }
   </style>
 </Layout>

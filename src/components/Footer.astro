@@ -1,10 +1,12 @@
 ---
 import { catalog } from '@data/catalog.ts';
 import { posts, postUrl } from '@data/posts.ts';
+import { PARTY_GAMES } from '@data/party-games';
 
 const gameLinks = [
   { href: '/game/', label: 'Games Hub' },
-  { href: '/game/wordle/', label: 'Daily Word Guess' },
+  ...PARTY_GAMES.filter((g) => g.live).map((g) => ({ href: g.href, label: g.name })),
+  { href: '/game/wordle/', label: 'Letterlock' },
   { href: '/game/sudoku/', label: 'Daily Sudoku' },
   { href: '/game/word-scramble/', label: 'Word Scramble' },
   { href: '/game/aetherforge/', label: 'AetherForge' },

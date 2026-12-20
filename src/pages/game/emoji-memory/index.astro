@@ -3,6 +3,7 @@ import Layout from '@layouts/Layout.astro';
 import Nav from '@components/Nav.astro';
 import Footer from '@components/Footer.astro';
 import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
+import GameBar from '@components/GameBar.astro';
 
 const title = 'Emoji Memory Match: Free Card Matching Game Online';
 const description = 'Flip and match emoji pairs in the fewest moves. A new daily set for every player worldwide. Free, no login, works on any phone.';
@@ -61,30 +62,35 @@ const canonical = 'https://zippywidgets.online/game/emoji-memory/';
 </script>
 
 <main>
+<GameBar slug="emoji-memory" name="Emoji Memory" lead="Emoji" accent="Memory" tail="Match"
+  steps={[
+    { icon: '👆', title: 'Flip two cards', text: 'Tap a card to reveal its emoji, then tap another one.' },
+    { icon: '✅', title: 'Match the pairs', text: 'Matching emojis stay face up. Different ones flip back, so remember where they were.' },
+    { icon: '🏁', title: 'Clear the board in few flips', text: 'Fewer flips and a faster time mean a better score. Same board for everyone today.' },
+  ]}
+  keys={['<kbd>Tab</kbd> move between cards', '<kbd>Enter</kbd> or <kbd>Space</kbd> flip']} />
 <div class="game-page">
 
-  <div class="game-header">
-    <div class="seed-badge">🌐 Daily seed: <b id="dailySeed">—</b> · Resets midnight UTC</div>
-    <h1 class="game-title">Emoji <span>Memory</span> Match</h1>
+  <div class="mm-top">
+    <div class="diff-row" id="diffRow" role="group" aria-label="Difficulty">
+      <button class="diff-btn active" data-pairs="8" id="diff-easy">Easy</button>
+      <button class="diff-btn" data-pairs="10" id="diff-med">Medium</button>
+      <button class="diff-btn" data-pairs="15" id="diff-hard">Hard</button>
+    </div>
+    <span class="seed-badge mm-seed"><b id="dailySeed">—</b></span>
   </div>
 
   <!-- Stats -->
-  <div class="stats-bar" id="statsBar">
-    <div class="stat-chip"><span class="sv" id="statFlips">0</span><span class="sl">Flips</span></div>
+  <div class="stats-bar mm-stats" id="statsBar">
     <div class="stat-chip"><span class="sv" id="statPairs">0</span><span class="sl">Pairs</span></div>
+    <div class="stat-chip"><span class="sv" id="statFlips">0</span><span class="sl">Flips</span></div>
+    <div class="stat-chip"><span class="sv" id="statTime">0:00</span><span class="sl">Time</span></div>
     <div class="stat-chip"><span class="sv" id="statBest">—</span><span class="sl">Best</span></div>
-    <div class="stat-chip"><span class="sv" id="statStreak">0</span><span class="sl">Streak 🔥</span></div>
-  </div>
-
-  <!-- Difficulty -->
-  <div class="diff-row" id="diffRow">
-    <button class="diff-btn active" data-pairs="8" id="diff-easy">Easy (4×4)</button>
-    <button class="diff-btn" data-pairs="10" id="diff-med">Medium (4×5)</button>
-    <button class="diff-btn" data-pairs="15" id="diff-hard">Hard (5×6)</button>
+    <span id="statStreak" hidden>0</span>
   </div>
 
   <!-- Message -->
-  <div class="message-bar" id="msgBar">Tap any card to begin</div>
+  <div class="message-bar" id="msgBar" role="status" aria-live="polite">Tap any card to begin</div>
 
   <!-- Board -->
   <div class="board-wrap">
@@ -92,15 +98,16 @@ const canonical = 'https://zippywidgets.online/game/emoji-memory/';
   </div>
 
   <!-- Result card -->
-  <div class="result-card" id="resultCard">
+  <div class="result-card" id="resultCard" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <button class="mm-x" type="button" id="resultClose" aria-label="Close">✕</button>
     <div class="result-emoji" id="resultEmoji">🎉</div>
     <h2 id="resultTitle">You matched them all!</h2>
     <p id="resultDesc"></p>
     <div class="best-ribbon" id="bestRibbon" style="display:none;">🏆 New best: <span id="newBestVal"></span> flips!</div>
     <div class="share-box" id="shareBox"></div>
     <div class="btn-row">
-      <button class="btn btn-primary" id="playAgainBtn">▶ Play Again</button>
-      <button class="btn btn-secondary" id="shareBtn">📋 Copy Result</button>
+      <button class="btn btn-primary zw-share-btn" id="shareBtn">📤 Share result</button>
+      <button class="btn btn-secondary" id="playAgainBtn">🎲 Bonus board</button>
     </div>
   </div>
 
@@ -232,8 +239,8 @@ function init() {
 
 function updateSeedBadge() {
   dailySeedEl.textContent = playCount === 0
-    ? seed + ' (daily)'
-    : 'Bonus #' + playCount;
+    ? '📅 ' + new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' })
+    : '🎲 Bonus #' + playCount;
 }
 
 function buildGame(diff) {
@@ -258,6 +265,9 @@ function buildGame(diff) {
   /* Update grid class for columns */
   grid.className = 'card-grid' + (cfg.cols === 5 ? ' grid-5' : '');
   grid.style.gridTemplateColumns = 'repeat(' + cfg.cols + ', 1fr)';
+  const rowsN = (cfg.pairs * 2) / cfg.cols;
+  grid.style.maxWidth = 'min(100%, calc((100dvh - 300px) * ' + (cfg.cols / rowsN).toFixed(3) + '), ' + (cfg.cols * 110) + 'px)';
+  stopTimer(); statTime.textContent = '0:00';
 
   /* Render */
   grid.innerHTML = '';
@@ -295,7 +305,11 @@ function onCardClick(cardEl, emoji, idx) {
   if (flipped.length === 1 && flipped[0].idx === idx) return; // same card
 
   /* Start timer on first flip */
-  if (!startTime) startTime = Date.now();
+  if (!startTime) {
+    startTime = Date.now();
+    startTimer();
+    if (playCount === 0 && window.ZW) ZW.start('emoji-memory');
+  }
 
   /* Flip it */
   cardEl.classList.add('flipped');
@@ -347,8 +361,20 @@ function onCardClick(cardEl, emoji, idx) {
 }
 
 /* ── Win ── */
+let timerId = null;
+const statTime = document.getElementById('statTime');
+function startTimer() {
+  stopTimer();
+  timerId = setInterval(() => {
+    const s = Math.floor((Date.now() - startTime) / 1000);
+    statTime.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }, 500);
+}
+function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+let lastShare = null;
 function onWin() {
   gameOver = true;
+  stopTimer();
   playSound('win');
   const elapsed = startTime ? Math.round((Date.now() - startTime) / 1000) : 0;
   const cfg = DIFFS[currentDiff];
@@ -405,11 +431,28 @@ function onWin() {
     gridEmoji + '\n\n' +
     'zippywidgets.online/game/emoji-memory/';
 
+  lastShare = {
+    slug: 'emoji-memory', title: 'Emoji Memory · ' + cfg.label,
+    headline: flips + ' flips' + (elapsed ? ' · ' + fmtTime(elapsed) : ''),
+    sub: rating + (isNewBest ? ' New best!' : ''),
+    grid: deckEmojiRows(), text: shareBox.textContent, emoji: ratingEmoji
+  };
+  if (window.ZW) {
+    if (playCount === 0) ZW.complete('emoji-memory', { won: true, summary: flips + ' flips' });
+    ZW.decorate(resultCard, 'emoji-memory');
+  }
   resultCard.classList.add('visible');
-  resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  document.getElementById('shareBtn').focus();
 }
 
 /* Build a compact share grid using coloured squares */
+function deckEmojiRows() {
+  const cols = DIFFS[currentDiff].cols, rows = [];
+  for (let i = 0; i < cards.length; i += cols) rows.push(cards.slice(i, i + cols).map(c => c.emoji));
+  return rows;
+}
+document.getElementById('resultClose').addEventListener('click', () => resultCard.classList.remove('visible'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') resultCard.classList.remove('visible'); });
 function buildShareGrid(pairs) {
   const total = pairs * 2;
   const cols  = DIFFS[currentDiff].cols;
@@ -485,6 +528,7 @@ document.getElementById('playAgainBtn').addEventListener('click', () => {
 
 /* ── Share ── */
 document.getElementById('shareBtn').addEventListener('click', () => {
+  if (window.ZW && lastShare) { ZW.share(lastShare); return; }
   const text = shareBox.textContent;
   if (navigator.share) {
     navigator.share({ title: 'Emoji Memory Match', text }).catch(() => copyFallback(text));
@@ -783,5 +827,21 @@ function toggleMute() {
         @media (min-width: 500px) {
           .card-grid.grid-5 { grid-template-columns: repeat(5, 1fr); }
         }
+
+        /* ── Redesign ── */
+        .game-page { gap: .6rem !important; padding-top: .35rem !important; }
+        .mm-top { display:flex; gap:.5rem; align-items:center; justify-content:center; flex-wrap:wrap; }
+        .diff-btn { min-height:34px; }
+        .mm-stats { display:grid !important; grid-template-columns:repeat(4,1fr); gap:.4rem !important; width:100%; max-width:420px; }
+        .mm-stats .stat-chip { padding:.35rem .25rem !important; min-width:0 !important; }
+        .mm-stats .sv { font-size:1.05rem !important; font-variant-numeric:tabular-nums; }
+        .board-wrap { width:100%; display:flex; justify-content:center; }
+        .card-grid { width:100%; margin:0 auto; gap:clamp(.3rem,1.6vw,.6rem) !important; }
+        .mem-card { aspect-ratio: 1 / 1; height:auto !important; }
+        .card-front { font-size:clamp(1.3rem, 6vw, 2.4rem) !important; }
+        .mem-card.matched .card-inner { opacity:.55; }
+        .result-card.visible { position:fixed; z-index:500; left:50%; top:50%; transform:translate(-50%,-50%); width:min(420px, calc(100vw - 1.5rem)); max-height:calc(100dvh - 2rem); overflow:auto; box-shadow:0 0 0 100vmax rgba(8,10,20,.6), 0 24px 64px rgba(0,0,0,.4); }
+        .mm-x { position:absolute; top:.6rem; right:.6rem; width:36px; height:36px; border-radius:50%; border:none; background:var(--surface2); color:var(--text); cursor:pointer; }
+        .result-card { position:relative; }
   </style>
 </Layout>

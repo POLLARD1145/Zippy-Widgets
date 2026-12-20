@@ -3,6 +3,7 @@ import Layout from '@layouts/Layout.astro';
 import Nav from '@components/Nav.astro';
 import Footer from '@components/Footer.astro';
 import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
+import GameBar from '@components/GameBar.astro';
 
 const title = 'Daily Sudoku — Free Online Sudoku Puzzle, No Login | ZippyWidgets';
 const description = 'Play a free daily Sudoku puzzle in your browser. Four difficulties, notes mode, hints, and keyboard controls. Same puzzle worldwide every day — no login required.';
@@ -51,15 +52,21 @@ const canonical = 'https://zippywidgets.online/game/sudoku/';
   </div>
 
   <main>
+    <GameBar slug="sudoku" name="Daily Sudoku" lead="Daily" accent="Sudoku"
+      steps={[
+        { icon: '👆', title: 'Pick a square, then a number', text: 'Every row, column and 3×3 box needs 1 to 9 exactly once.' },
+        { icon: '🔦', title: 'Use the highlights', text: 'The selected row, column and box light up, and so does every copy of the same number.' },
+        { icon: '📝', title: 'Pencil in options', text: 'Turn on Notes to jot small candidates. Clashing numbers turn red.' },
+        { icon: '💡', title: 'Hints when stuck', text: 'A hint fills one correct square. Your time and hints go in your result.' },
+      ]}
+      keys={['<kbd>1</kbd>–<kbd>9</kbd> enter a number', 'Arrow keys move', '<kbd>N</kbd> notes on/off', '<kbd>Backspace</kbd> erase']} />
     <div class="sd-game-page">
       <div class="sd-game-header">
-        <h1 class="sd-game-title">Daily <span>Sudoku</span></h1>
         <div class="sd-header-row">
-          <div class="sd-seed-badge">🌐 Puzzle <b id="sd-seed-display">—</b></div>
-          <span class="sd-mode-label" id="sd-mode-label">📅 Daily puzzle</span>
+          <div class="sd-seed-badge"><span class="sd-mode-label" id="sd-mode-label">📅 Daily</span> · <b id="sd-seed-display">—</b></div>
         </div>
         <div class="sd-daily-done-notice" id="sd-daily-done-notice" style="display:none;">
-          ✅ You already completed today's puzzle — here's a bonus round!
+          ✅ Today's puzzle is solved. This is a bonus round.
         </div>
       </div>
 
@@ -95,15 +102,15 @@ const canonical = 'https://zippywidgets.online/game/sudoku/';
     </div>
 
     <div class="sd-modal-backdrop" id="sd-result-modal" aria-modal="true" role="dialog" aria-labelledby="sd-result-heading" style="display:none;">
-      <div class="sd-modal-panel" role="document">
+      <div class="sd-modal-panel" role="document" id="sd-result-panel">
         <div class="sd-result-emoji" id="sd-result-emoji">🎉</div>
         <h2 id="sd-result-heading">—</h2>
         <p id="sd-result-body">—</p>
         <div class="sd-share-box" id="sd-share-box"></div>
         <div class="sd-btn-row">
-          <button class="sd-btn sd-btn-primary" onclick="sd.copyShare()">📋 Copy Result</button>
+          <button class="sd-btn sd-btn-primary zw-share-btn" onclick="sd.shareImage()">📤 Share result</button>
           <button class="sd-btn sd-btn-primary" id="sd-btn-play-again" onclick="sd.playBonus()" style="background:linear-gradient(135deg,#4ade80,#38bdf8);color:#000;">🎲 Play Again</button>
-          <button class="sd-btn sd-btn-secondary" onclick="window.location.href='/game/'">🎮 More Games</button>
+          <button class="sd-btn sd-btn-secondary" onclick="sd.closeModal()">See board</button>
         </div>
       </div>
     </div>
@@ -457,12 +464,12 @@ const canonical = 'https://zippywidgets.online/game/sudoku/';
           return initRound(state.difficulty, true, bRound);
         }
 
-        document.getElementById('sd-daily-done-notice').style.display = 'none';
+        if (!state.isBonus) document.getElementById('sd-daily-done-notice').style.display = 'none';
         startTimer();
         updateDifficultyUI();
         renderAll();
         updateModeLabel();
-        document.getElementById('sd-seed-display').textContent = state.isBonus ? `Bonus ${state.bonusRound}` : DAILY_SEED;
+        document.getElementById('sd-seed-display').textContent = state.isBonus ? `#${state.bonusRound}` : new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
         setMessage(state.gameOver ? (state.isBonus ? 'Bonus round complete!' : "Today's puzzle already solved") : 'Select a cell and fill the grid');
       }
 
@@ -523,14 +530,14 @@ const canonical = 'https://zippywidgets.online/game/sudoku/';
         const cols = new Array(9).fill(null).map(() => ({}));
         const boxes = new Array(9).fill(null).map(() => ({}));
         for (let i = 0; i < 81; i++) {
-          const v = state.grid[i];
+          const v = state.givens.has(i) ? state.puzzle[i] : state.grid[i];
           if (!v) continue;
           const r = Math.floor(i / 9), c = i % 9, b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
-          if (rows[r][v]) { conflicts.add(rows[r][v]); conflicts.add(i); }
+          if (rows[r][v] !== undefined) { conflicts.add(rows[r][v]); conflicts.add(i); }
           else rows[r][v] = i;
-          if (cols[c][v]) { conflicts.add(cols[c][v]); conflicts.add(i); }
+          if (cols[c][v] !== undefined) { conflicts.add(cols[c][v]); conflicts.add(i); }
           else cols[c][v] = i;
-          if (boxes[b][v]) { conflicts.add(boxes[b][v]); conflicts.add(i); }
+          if (boxes[b][v] !== undefined) { conflicts.add(boxes[b][v]); conflicts.add(i); }
           else boxes[b][v] = i;
         }
         return conflicts;
@@ -540,6 +547,12 @@ const canonical = 'https://zippywidgets.online/game/sudoku/';
         const gridEl = document.getElementById('sd-sudoku-grid');
         gridEl.innerHTML = '';
         const conflicts = getConflicts();
+        const valAt = i => state.givens.has(i) ? state.puzzle[i] : state.grid[i];
+        const sel = state.selectedCell;
+        const selR = sel == null ? -1 : Math.floor(sel / 9), selC = sel == null ? -1 : sel % 9;
+        const selV = sel == null ? 0 : valAt(sel);
+        const counts = Array(10).fill(0);
+        for (let i = 0; i < 81; i++) { const v = valAt(i); if (v) counts[v]++; }
 
         for (let r = 0; r < 9; r++) {
           const rowEl = document.createElement('div');
@@ -580,6 +593,8 @@ const canonical = 'https://zippywidgets.online/game/sudoku/';
             }
 
             if (idx === state.selectedCell) cell.classList.add('selected');
+            else if (sel != null && (r === selR || c === selC || (Math.floor(r / 3) === Math.floor(selR / 3) && Math.floor(c / 3) === Math.floor(selC / 3)))) cell.classList.add('peer');
+            if (selV && valAt(idx) === selV && idx !== sel) cell.classList.add('same');
             if (conflicts.has(idx)) cell.classList.add('conflict');
             if ((r + 1) % 3 === 0 && r !== 8) cell.classList.add('box-b-bottom');
             if ((c + 1) % 3 === 0 && c !== 8) cell.classList.add('box-b-right');
@@ -596,8 +611,10 @@ const canonical = 'https://zippywidgets.online/game/sudoku/';
         padEl.innerHTML = '';
         for (let n = 1; n <= 9; n++) {
           const btn = document.createElement('button');
-          btn.textContent = n;
-          btn.setAttribute('aria-label', `Enter ${n}`);
+          const left = Math.max(0, 9 - counts[n]);
+          btn.innerHTML = `<b>${n}</b><small>${left || '✓'}</small>`;
+          btn.setAttribute('aria-label', left ? `Enter ${n}, ${left} left` : `Enter ${n}, all placed`);
+          if (!left) btn.classList.add('done');
           btn.addEventListener('click', () => inputNumber(n));
           padEl.appendChild(btn);
         }
@@ -612,8 +629,17 @@ const canonical = 'https://zippywidgets.online/game/sudoku/';
         document.getElementById('sd-hints-display').textContent = state.hintsUsed;
       }
 
+      function shareImage() {
+        ZW.share({
+          slug: 'sudoku', title: (state.isBonus ? 'Sudoku · Bonus · ' : 'Daily Sudoku · ') + DIFFICULTY[state.difficulty].name,
+          headline: 'Solved in ' + formatTime(currentElapsed()),
+          sub: state.hintsUsed ? `${state.hintsUsed} hint${state.hintsUsed > 1 ? 's' : ''} used` : 'No hints used',
+          grid: ['ggg', 'ggg', 'ggg'], text: buildShareText(), emoji: '🧩'
+        });
+      }
       function selectCell(idx) {
         if (state.gameOver) return;
+        if (!state.isBonus && window.ZW && ZW.status('sudoku') === 'new') ZW.start('sudoku');
         state.selectedCell = idx;
         renderAll();
       }
@@ -704,16 +730,18 @@ const canonical = 'https://zippywidgets.online/game/sudoku/';
       // ── Win / result ─────────────────────────────────────────────────────────
       function checkWin() {
         if (state.gameOver) return;
-        if (state.grid.some(v => !v)) return;
+        const valAt = i => state.givens.has(i) ? state.puzzle[i] : state.grid[i];
+        for (let i = 0; i < 81; i++) if (!valAt(i)) return;
         const conflicts = getConflicts();
         if (conflicts.size > 0) { setMessage('There are still conflicts', 'bad'); return; }
         // Check matches solution (defensive, since unique solution)
         for (let i = 0; i < 81; i++) {
-          if (state.grid[i] !== state.solution[i]) return;
+          if (valAt(i) !== state.solution[i]) return;
         }
         state.gameOver = true;
         stopTimer();
         saveState();
+        if (window.ZW && !state.isBonus) ZW.complete('sudoku', { won: true, summary: `${DIFFICULTY[state.difficulty].name} ${formatTime(currentElapsed())}` });
         showResult(true);
       }
 
@@ -739,6 +767,7 @@ const canonical = 'https://zippywidgets.online/game/sudoku/';
         document.getElementById('sd-result-body').textContent = `Difficulty: ${DIFFICULTY[state.difficulty].name} · Time: ${formatTime(elapsed)} · Hints: ${state.hintsUsed}`;
         document.getElementById('sd-share-box').textContent = buildShareText();
         setMessage(won ? '🎉 Great job!' : 'Done!', 'good');
+        if (window.ZW) ZW.decorate(document.getElementById('sd-result-panel'), 'sudoku');
         openModal();
       }
 
@@ -874,6 +903,8 @@ const canonical = 'https://zippywidgets.online/game/sudoku/';
         newGame,
         playBonus,
         copyShare,
+        shareImage,
+        closeModal,
       };
     })();
 
@@ -969,6 +1000,38 @@ const canonical = 'https://zippywidgets.online/game/sudoku/';
     @media (prefers-reduced-motion: reduce) {
       .sd-cell, .sd-btn, .sd-action-btn, .sd-diff-btn, .sd-number-pad button { transition:none; }
       .sd-modal-backdrop, .sd-modal-panel { transition:none; }
+    }
+
+    /* ── Redesign: one-screen layout, highlights, numbers-left pad ── */
+    .sd-game-page { gap:.55rem !important; padding-top:.35rem !important; max-width:560px !important; }
+    .sd-game-header { gap:.3rem; }
+    .sd-difficulty-bar { padding:.25rem !important; }
+    .sd-diff-btn { padding:.4rem .75rem !important; }
+    .sd-message-bar { min-height:20px !important; font-size:.78rem !important; }
+    .sd-sudoku-grid { width:min(100%, calc(100dvh - 400px), 460px) !important; min-width:min(100%, 300px); }
+    .sd-cell { position:relative; cursor:pointer; color:var(--accent); }
+    .sd-cell.given { color:var(--text); }
+    .sd-cell.peer { background:color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+    .sd-cell.given.peer { background:color-mix(in srgb, var(--accent) 9%, var(--surface2)); }
+    .sd-cell.same { background:color-mix(in srgb, var(--accent) 28%, var(--surface)) !important; }
+    .sd-cell.conflict { color:#dc2626 !important; background:rgba(248,113,113,.22) !important; }
+    .sd-cell.given.conflict { color:var(--text) !important; }
+    .sd-number-pad { grid-template-columns:repeat(9, 1fr) !important; max-width:460px !important; gap:.3rem !important; }
+    .sd-number-pad button { aspect-ratio:auto !important; min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0; }
+    .sd-number-pad button b { font-size:1.25rem; line-height:1; }
+    .sd-number-pad button small { font-size:.6rem; color:var(--muted); font-weight:700; }
+    .sd-number-pad button.done { opacity:.35; }
+    .sd-action-pad { display:grid !important; grid-template-columns:repeat(3,1fr); width:100%; max-width:460px; }
+    .sd-action-btn { min-height:44px; }
+    @media (min-width: 900px) {
+      .sd-game-page { max-width:900px !important; display:grid !important; grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "head head" "diff diff" "stats stats" "msg msg" "grid ctl"; column-gap:1.5rem; align-items:start; justify-items:center; }
+      .sd-game-header { grid-area:head; } .sd-difficulty-bar { grid-area:diff; } .sd-stats-bar { grid-area:stats; } .sd-message-bar { grid-area:msg; }
+      .sd-grid-wrap { grid-area:grid; justify-content:flex-end; }
+      .sd-controls { grid-area:ctl; align-self:center; }
+      .sd-sudoku-grid { width:min(100%, calc(100dvh - 300px), 520px) !important; }
+      .sd-number-pad { grid-template-columns:repeat(3, 1fr) !important; }
+      .sd-number-pad button { min-height:72px; }
+      .sd-number-pad button b { font-size:1.6rem; }
     }
   </style>
 </Layout>

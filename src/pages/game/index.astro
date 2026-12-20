@@ -7,10 +7,132 @@ import BreadcrumbSchema from '@components/BreadcrumbSchema.astro';
 const title = 'Best Free Online Games — No Login, No Download | ZippyWidgets';
 const description = 'Play free online games instantly with no login or download: daily word puzzles, sudoku, memory, flag quizzes and card games.';
 const canonical = 'https://zippywidgets.online/game/';
+import { PARTY_GAMES } from '@data/party-games';
+const liveParty = PARTY_GAMES.filter((g) => g.live);
+const coreGames = [
+  {
+    "@type": "VideoGame",
+    "name": "Letterlock",
+    "description": "Guess the hidden 5-letter word in 6 tries using colour-coded clues. Same word worldwide every day.",
+    "url": "https://zippywidgets.online/game/wordle/",
+    "gamePlatform": "Web Browser",
+    "genre": [
+      "Word Game",
+      "Puzzle"
+    ],
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  },
+  {
+    "@type": "VideoGame",
+    "name": "AetherForge: Chrono-Deck",
+    "description": "Free daily roguelike deckbuilder. Forge elemental combos to defeat 5 bosses. Same seed worldwide every day.",
+    "url": "https://zippywidgets.online/game/aetherforge/",
+    "gamePlatform": "Web Browser",
+    "genre": [
+      "Roguelike",
+      "Deckbuilder",
+      "Card Game"
+    ],
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  },
+  {
+    "@type": "VideoGame",
+    "name": "Daily Word Scramble",
+    "description": "Unscramble the daily seeded word before your attempts run out. Same puzzle for everyone worldwide.",
+    "url": "https://zippywidgets.online/game/word-scramble/",
+    "gamePlatform": "Web Browser",
+    "genre": [
+      "Word Game",
+      "Puzzle"
+    ],
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  },
+  {
+    "@type": "VideoGame",
+    "name": "Emoji Geography",
+    "description": "A daily flag guessing quiz. Identify 10 countries from their flag emoji. Same 10 questions for all players worldwide.",
+    "url": "https://zippywidgets.online/game/emoji-geography/",
+    "gamePlatform": "Web Browser",
+    "genre": [
+      "Quiz",
+      "Geography",
+      "Puzzle"
+    ],
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  },
+  {
+    "@type": "VideoGame",
+    "name": "Rock Paper Scissors",
+    "description": "Play Rock Paper Scissors against a smart CPU. Best of 5. Hard mode learns your patterns.",
+    "url": "https://zippywidgets.online/game/rock-paper-scissors/",
+    "gamePlatform": "Web Browser",
+    "genre": [
+      "Casual",
+      "Strategy"
+    ],
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  },
+  {
+    "@type": "VideoGame",
+    "name": "Emoji Memory Match",
+    "description": "Flip and match emoji card pairs in the fewest moves. Daily seed — same puzzle worldwide every day.",
+    "url": "https://zippywidgets.online/game/emoji-memory/",
+    "gamePlatform": "Web Browser",
+    "genre": [
+      "Puzzle",
+      "Memory Game"
+    ],
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  },
+  {
+    "@type": "VideoGame",
+    "name": "Daily Sudoku",
+    "description": "Free daily Sudoku puzzle with four difficulties. Notes mode, hints, keyboard controls, and spoiler-free sharing. Same puzzle for every player worldwide every day.",
+    "url": "https://zippywidgets.online/game/sudoku/",
+    "gamePlatform": "Web Browser",
+    "genre": [
+      "Puzzle",
+      "Sudoku",
+      "Logic Game"
+    ],
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+];
+const partyItems = liveParty.map((g) => ({ '@type': 'VideoGame', name: g.name, description: g.blurb, url: `https://zippywidgets.online${g.href}`, gamePlatform: 'Web Browser', genre: ['Party Game', ...g.tags.filter((t) => t !== 'Daily')], offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }));
+const itemList = { ...{"@context": "https://schema.org", "@type": "ItemList", "name": "Free Online Games — No Login Required", "description": "A collection of free instant-play browser games with no login or download required. Daily synchronized challenges for players worldwide.", "url": "https://zippywidgets.online/game/"}, itemListElement: [...coreGames, ...partyItems].map((item, i) => ({ '@type': 'ListItem', position: i + 1, item })) };
 ---
 
 <Layout title={title} description={description} canonical={canonical}>
   <Fragment slot="head">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800;900&display=swap" />
     <BreadcrumbSchema items={[
       { name: 'Home', item: 'https://zippywidgets.online/' },
       { name: 'Games', item: 'https://zippywidgets.online/game/' },
@@ -23,108 +145,7 @@ const canonical = 'https://zippywidgets.online/game/';
   <meta name="twitter:card" content='summary' />
   <meta name="twitter:title" content='Best Free Online Games No Login — ZippyWidgets' />
   <meta name="twitter:description" content='Best free online games — no signup, no download. Mini games, word puzzles, card games. Same daily challenge worldwide.' />
-  <script type="application/ld+json">
-    {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": "Free Online Games — No Login Required",
-    "description": "A collection of free instant-play browser games with no login or download required. Daily synchronized challenges for players worldwide.",
-    "url": "https://zippywidgets.online/game/",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "item": {
-          "@type": "VideoGame",
-          "name": "Daily Word Guess",
-          "description": "Guess the hidden 5-letter word in 6 tries using colour-coded clues. Same word worldwide every day.",
-          "url": "https://zippywidgets.online/game/wordle/",
-          "gamePlatform": "Web Browser",
-          "genre": ["Word Game", "Puzzle"],
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-        }
-      },
-      {
-        "@type": "ListItem",
-        "position": 3,
-        "item": {
-          "@type": "VideoGame",
-          "name": "AetherForge: Chrono-Deck",
-          "description": "Free daily roguelike deckbuilder. Forge elemental combos to defeat 5 bosses. Same seed worldwide every day.",
-          "url": "https://zippywidgets.online/game/aetherforge/",
-          "gamePlatform": "Web Browser",
-          "genre": ["Roguelike", "Deckbuilder", "Card Game"],
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-        }
-      },
-      {
-        "@type": "ListItem",
-        "position": 4,
-        "item": {
-          "@type": "VideoGame",
-          "name": "Daily Word Scramble",
-          "description": "Unscramble the daily seeded word before your attempts run out. Same puzzle for everyone worldwide.",
-          "url": "https://zippywidgets.online/game/word-scramble/",
-          "gamePlatform": "Web Browser",
-          "genre": ["Word Game", "Puzzle"],
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-        }
-      },
-      {
-        "@type": "ListItem",
-        "position": 5,
-        "item": {
-          "@type": "VideoGame",
-          "name": "Emoji Geography",
-          "description": "A daily flag guessing quiz. Identify 10 countries from their flag emoji. Same 10 questions for all players worldwide.",
-          "url": "https://zippywidgets.online/game/emoji-geography/",
-          "gamePlatform": "Web Browser",
-          "genre": ["Quiz", "Geography", "Puzzle"],
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-        }
-      },
-      {
-        "@type": "ListItem",
-        "position": 6,
-        "item": {
-          "@type": "VideoGame",
-          "name": "Rock Paper Scissors",
-          "description": "Play Rock Paper Scissors against a smart CPU. Best of 5. Hard mode learns your patterns.",
-          "url": "https://zippywidgets.online/game/rock-paper-scissors/",
-          "gamePlatform": "Web Browser",
-          "genre": ["Casual", "Strategy"],
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-        }
-      },
-      {
-        "@type": "ListItem",
-        "position": 7,
-        "item": {
-          "@type": "VideoGame",
-          "name": "Emoji Memory Match",
-          "description": "Flip and match emoji card pairs in the fewest moves. Daily seed — same puzzle worldwide every day.",
-          "url": "https://zippywidgets.online/game/emoji-memory/",
-          "gamePlatform": "Web Browser",
-          "genre": ["Puzzle", "Memory Game"],
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-        }
-      },
-      {
-        "@type": "ListItem",
-        "position": 8,
-        "item": {
-          "@type": "VideoGame",
-          "name": "Daily Sudoku",
-          "description": "Free daily Sudoku puzzle with four difficulties. Notes mode, hints, keyboard controls, and spoiler-free sharing. Same puzzle for every player worldwide every day.",
-          "url": "https://zippywidgets.online/game/sudoku/",
-          "gamePlatform": "Web Browser",
-          "genre": ["Puzzle", "Sudoku", "Logic Game"],
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-        }
-      }
-    ]
-  }
-  </script>
+  <script type="application/ld+json" set:html={JSON.stringify(itemList)} />
   </Fragment>
 
   <Nav />
@@ -132,102 +153,103 @@ const canonical = 'https://zippywidgets.online/game/';
 <main class="tool-page max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8" style="max-width:900px;">
 
     <div class="games-hero">
-      <div class="daily-pill">🌐 Daily seed: <span id="today-seed">—</span> · Resets midnight UTC</div>
-      <h1>Free Online Games — <span class="gradient-text">No Login</span></h1>
-      <p>Instant-play browser games. No accounts, no downloads, no ads during gameplay. Every daily challenge is synchronized worldwide — you and a player in Tokyo get the exact same puzzle today.</p>
+      <h1>Free Daily Games, <span class="gradient-text">No Login</span></h1>
+      <p>Quick puzzles that reset every day at midnight UTC. Everyone gets the same ones, so you can compare scores with friends.</p>
+      <div class="gh-today" aria-live="polite">
+        <div class="gh-today-top">
+          <b><span id="gh-done">0</span> of 6 daily games done</b>
+          <span class="gh-reset">New set in <b data-zw-countdown>--:--:--</b></span>
+        </div>
+        <div class="gh-progress" role="progressbar" aria-label="Today's games completed" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="gh-bar"></span></div>
+        <a class="gh-next-btn" id="gh-next" href="/game/wordle/">▶ Start with Letterlock</a>
+      </div>
     </div>
 
-    <div class="games-grid">
-
-      <!-- Wordle -->
-      <a class="game-card" href="/game/wordle/" style="--card-color:#4ade80;">
-        <div class="game-icon">🔡</div>
-        <h2>Daily Word Guess</h2>
-        <p>Guess the hidden 5-letter word in 6 tries. Green, yellow and grey clues guide you closer with every guess. Same word worldwide every day — share your result without spoilers.</p>
-        <div class="game-meta">
-          <span class="game-tag tag-daily">Daily</span>
-          <span class="game-tag tag-word">Word Game</span>
-          <span class="game-tag tag-puzzle">Puzzle</span>
-        </div>
-        <span class="play-btn">▶ Play Now →</span>
+    <div class="gh-list">
+      <a class="gh-card" href="/game/wordle/" data-slug="wordle" style="--card-color:#22c55e;">
+        <span class="gh-icon" aria-hidden="true">🔡</span>
+        <span class="gh-body">
+          <span class="gh-name-row"><h2>Letterlock</h2><span class="gh-status" data-status>New</span></span>
+          <span class="gh-desc">Crack the hidden 5-letter word in 6 tries, with up to 3 hints.</span>
+          <span class="gh-meta"><span>⏱ 3 min</span><span>Daily</span><span>Word</span></span>
+        </span>
+        <span class="gh-play" aria-hidden="true">▶</span>
       </a>
-
-      <!-- AetherForge -->
-      <a class="game-card" href="/game/aetherforge/" style="--card-color:#7c6af7;">
-        <div class="game-icon">⚗️</div>
-        <h2>AetherForge: Chrono-Deck</h2>
-        <p>A roguelike deckbuilder with elemental combos. Defeat 5 daily bosses by forging Fire, Water, Earth, Volt and Void cards into powerful combos. Same seed for every player worldwide.</p>
-        <div class="game-meta">
-          <span class="game-tag tag-daily">Daily</span>
-          <span class="game-tag tag-card">Card Game</span>
-          <span class="game-tag tag-puzzle">Roguelike</span>
-        </div>
-        <span class="play-btn">▶ Play Now →</span>
+      <a class="gh-card" href="/game/word-scramble/" data-slug="word-scramble" style="--card-color:#38bdf8;">
+        <span class="gh-icon" aria-hidden="true">🔤</span>
+        <span class="gh-body">
+          <span class="gh-name-row"><h2>Word Scramble</h2><span class="gh-status" data-status>New</span></span>
+          <span class="gh-desc">Tap the jumbled tiles to spell today’s word. Shuffle when you’re stuck.</span>
+          <span class="gh-meta"><span>⏱ 2 min</span><span>Daily</span><span>Word</span></span>
+        </span>
+        <span class="gh-play" aria-hidden="true">▶</span>
       </a>
-
-      <!-- Word Scramble -->
-      <a class="game-card" href="/game/word-scramble/" style="--card-color:#38bdf8;">
-        <div class="game-icon">🔤</div>
-        <h2>Daily Word Scramble</h2>
-        <p>Unscramble the hidden word before your 6 attempts run out. A new seeded puzzle every day — the same word for every player on the planet. Share your result without spoilers.</p>
-        <div class="game-meta">
-          <span class="game-tag tag-daily">Daily</span>
-          <span class="game-tag tag-word">Word Game</span>
-          <span class="game-tag tag-puzzle">Puzzle</span>
-        </div>
-        <span class="play-btn">▶ Play Now →</span>
+      <a class="gh-card" href="/game/emoji-geography/" data-slug="emoji-geography" style="--card-color:#4ade80;">
+        <span class="gh-icon" aria-hidden="true">🌍</span>
+        <span class="gh-body">
+          <span class="gh-name-row"><h2>Emoji Geography</h2><span class="gh-status" data-status>New</span></span>
+          <span class="gh-desc">Name 10 countries from their flags. Three stars each.</span>
+          <span class="gh-meta"><span>⏱ 3 min</span><span>Daily</span><span>Quiz</span></span>
+        </span>
+        <span class="gh-play" aria-hidden="true">▶</span>
       </a>
-
-      <!-- Emoji Geography -->
-      <a class="game-card" href="/game/emoji-geography/" style="--card-color:#4ade80;">
-        <div class="game-icon">🌍</div>
-        <h2>Emoji Geography</h2>
-        <p>Guess the country from its flag emoji. 10 daily questions — the same 10 flags for every player worldwide. Use a hint for a clue but it costs a star. How many can you get perfect?</p>
-        <div class="game-meta">
-          <span class="game-tag tag-daily">Daily</span>
-          <span class="game-tag tag-puzzle">Geography</span>
-          <span class="game-tag tag-word">Quiz</span>
-        </div>
-        <span class="play-btn">▶ Play Now →</span>
+      <a class="gh-card" href="/game/emoji-memory/" data-slug="emoji-memory" style="--card-color:#fbbf24;">
+        <span class="gh-icon" aria-hidden="true">🃏</span>
+        <span class="gh-body">
+          <span class="gh-name-row"><h2>Emoji Memory</h2><span class="gh-status" data-status>New</span></span>
+          <span class="gh-desc">Flip cards and match every emoji pair in as few flips as you can.</span>
+          <span class="gh-meta"><span>⏱ 2 min</span><span>Daily</span><span>Memory</span></span>
+        </span>
+        <span class="gh-play" aria-hidden="true">▶</span>
       </a>
-
-      <!-- Rock Paper Scissors -->
-      <a class="game-card" href="/game/rock-paper-scissors/" style="--card-color:#f87171;">
-        <div class="game-icon">✊</div>
-        <h2>Rock Paper Scissors</h2>
-        <p>Play best-of-5 against a CPU opponent. Easy mode picks randomly — Hard mode tracks your patterns and adapts. How long can you keep your win streak?</p>
-        <div class="game-meta">
-          <span class="game-tag tag-puzzle">Strategy</span>
-          <span class="game-tag tag-word">vs CPU</span>
-        </div>
-        <span class="play-btn">▶ Play Now →</span>
+      <a class="gh-card" href="/game/sudoku/" data-slug="sudoku" style="--card-color:#a78bfa;">
+        <span class="gh-icon" aria-hidden="true">🔢</span>
+        <span class="gh-body">
+          <span class="gh-name-row"><h2>Daily Sudoku</h2><span class="gh-status" data-status>New</span></span>
+          <span class="gh-desc">Four difficulties, notes, hints and smart highlights.</span>
+          <span class="gh-meta"><span>⏱ 10 min</span><span>Daily</span><span>Logic</span></span>
+        </span>
+        <span class="gh-play" aria-hidden="true">▶</span>
       </a>
-
-      <!-- Emoji Memory Match -->
-      <a class="game-card" href="/game/emoji-memory/" style="--card-color:#fbbf24;">
-        <div class="game-icon">🃏</div>
-        <h2>Emoji Memory Match</h2>
-        <p>Flip and match emoji card pairs in the fewest moves. A new daily emoji set every day — same for every player worldwide. Track your best score and keep your streak alive.</p>
-        <div class="game-meta">
-          <span class="game-tag tag-daily">Daily</span>
-          <span class="game-tag tag-puzzle">Memory</span>
-        </div>
-        <span class="play-btn">▶ Play Now →</span>
+      <a class="gh-card" href="/game/aetherforge/" data-slug="aetherforge" style="--card-color:#7c6af7;">
+        <span class="gh-icon" aria-hidden="true">⚗️</span>
+        <span class="gh-body">
+          <span class="gh-name-row"><h2>AetherForge</h2><span class="gh-status" data-status>New</span></span>
+          <span class="gh-desc">A quick card battler: combine elements to beat 5 daily bosses.</span>
+          <span class="gh-meta"><span>⏱ 10 min</span><span>Daily</span><span>Cards</span></span>
+        </span>
+        <span class="gh-play" aria-hidden="true">▶</span>
       </a>
-
-      <!-- Daily Sudoku -->
-      <a class="game-card" href="/game/sudoku/" style="--card-color:#a78bfa;">
-        <div class="game-icon">🔢</div>
-        <h2>Daily Sudoku</h2>
-        <p>Fill the 9×9 grid so every row, column, and 3×3 box contains 1–9. Four difficulties, notes mode, hints, and keyboard controls. Same daily puzzle worldwide every day.</p>
-        <div class="game-meta">
-          <span class="game-tag tag-daily">Daily</span>
-          <span class="game-tag tag-puzzle">Logic</span>
-          <span class="game-tag tag-word">Numbers</span>
-        </div>
-        <span class="play-btn">▶ Play Now →</span>
+      <a class="gh-card" href="/game/rock-paper-scissors/" data-slug="rock-paper-scissors" style="--card-color:#f87171;">
+        <span class="gh-icon" aria-hidden="true">✊</span>
+        <span class="gh-body">
+          <span class="gh-name-row"><h2>Rock Paper Scissors</h2><span class="gh-status" data-status>New</span></span>
+          <span class="gh-desc">First to 3 against a CPU that learns your habits on Hard.</span>
+          <span class="gh-meta"><span>⏱ 1 min</span><span>Any time</span><span>vs CPU</span></span>
+        </span>
+        <span class="gh-play" aria-hidden="true">▶</span>
       </a>
+    </div>
 
+    {liveParty.length > 0 && (<>
+      <h2 class="gh-section">🎉 Party games <span>New</span></h2>
+      <p class="gh-section-sub">Funny daily games to play with friends, family or the group chat.</p>
+    </>)}
+    <div class="gh-list gh-party">
+      {liveParty.map((g) => {
+        const slug = g.href.split('/').filter(Boolean).pop();
+        return (
+          <a class="gh-card" href={g.href} data-slug={slug} data-party="1" style={`--card-color:${g.color};`}>
+            <span class="gh-icon" aria-hidden="true">{g.icon}</span>
+            <span class="gh-body">
+              <span class="gh-name-row"><h2>{g.name}</h2><span class="gh-status" data-status>New</span></span>
+              <span class="gh-desc">{g.short}.</span>
+              <span class="gh-meta">{g.tags.map((t) => <span>{t}</span>)}</span>
+            </span>
+            <span class="gh-play" aria-hidden="true">▶</span>
+          </a>
+        );
+      })}
     </div>
 
     <div class="section-intro">
@@ -238,6 +260,30 @@ const canonical = 'https://zippywidgets.online/game/';
     </div>
 
   </main>
+
+  <script is:inline src="/game-shell.js"></script>
+  <script is:inline>
+    (function () {
+      if (!window.ZW) return;
+      var cards = document.querySelectorAll('.gh-card');
+      var done = 0, next = null;
+      cards.forEach(function (c) {
+        var slug = c.getAttribute('data-slug'), st = ZW.status(slug), s = ZW.stats(slug);
+        var badge = c.querySelector('[data-status]');
+        var daily = slug !== 'rock-paper-scissors' && !c.hasAttribute('data-party');
+        c.classList.add('is-' + st);
+        if (st === 'done') { badge.textContent = '✓ Done' + (s.summary ? ' · ' + s.summary : ''); if (daily) done++; }
+        else if (st === 'started') { badge.textContent = 'In progress'; if (daily && (!next || ZW.status(next.getAttribute('data-slug')) !== 'started')) next = c; }
+        else { badge.textContent = s.played ? (s.streak ? '🔥 ' + s.streak + ' day streak' : 'Play today') : 'New'; if (!next && daily) next = c; }
+      });
+      document.getElementById('gh-done').textContent = done;
+      document.getElementById('gh-bar').style.width = (done / 6 * 100) + '%';
+      document.querySelector('.gh-progress').setAttribute('aria-valuenow', done);
+      var btn = document.getElementById('gh-next');
+      if (next) { btn.href = next.getAttribute('href'); btn.textContent = (ZW.status(next.getAttribute('data-slug')) === 'started' ? '▶ Continue ' : (done ? '▶ Next up: ' : '▶ Start with ')) + next.querySelector('h2').textContent; }
+      else { btn.textContent = '🎉 All done today. Rematch the CPU?'; btn.href = '/game/rock-paper-scissors/'; }
+    })();
+  </script>
 
   <Footer />
 
@@ -267,5 +313,72 @@ const canonical = 'https://zippywidgets.online/game/';
         .section-intro { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem; display: flex; flex-direction: column; gap: .75rem; color: var(--muted); font-size: .9rem; line-height: 1.8; margin-top: 2rem; }
         .section-intro h2 { font-size: 1rem; font-weight: 700; color: var(--text); }
         @media (max-width: 640px) { .games-grid { grid-template-columns: 1fr; } }
+
+    .games-hero { padding: 1.5rem .5rem 1rem !important; }
+    .gh-today { max-width: 520px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1rem; text-align: left; display:flex; flex-direction:column; gap:.6rem; }
+    .gh-today-top { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; flex-wrap:wrap; font-size:.9rem; }
+    .gh-reset { font-size:.78rem; color:var(--muted); font-variant-numeric: tabular-nums; }
+    .gh-reset b { color: var(--text); }
+    .gh-progress { height:10px; border-radius:99px; background:var(--surface2); overflow:hidden; }
+    .gh-progress span { display:block; height:100%; width:0; background:linear-gradient(90deg,#22c55e,#38bdf8); border-radius:99px; transition: width .4s ease; }
+    .gh-next-btn { display:flex; align-items:center; justify-content:center; min-height:48px; border-radius:12px; background:var(--accent); color:#fff; font-weight:800; text-decoration:none; font-size:.95rem; }
+    .gh-next-btn:hover { filter:brightness(1.08); }
+    .gh-list { display:grid; grid-template-columns: 1fr; gap:.6rem; margin: 1rem 0 1.5rem; }
+    @media (min-width: 720px) { .gh-list { grid-template-columns: 1fr 1fr; } }
+    .gh-card { display:grid; grid-template-columns: 52px 1fr 36px; gap:.8rem; align-items:center; padding:.85rem .9rem; background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--card-color); border-radius:14px; text-decoration:none; color:inherit; transition: transform .15s, box-shadow .15s, border-color .15s; }
+    .gh-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+    .gh-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .gh-icon { width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.7rem; background: color-mix(in srgb, var(--card-color) 16%, var(--surface)); }
+    .gh-body { display:flex; flex-direction:column; gap:.2rem; min-width:0; }
+    .gh-name-row { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+    .gh-card h2 { font-size:1rem; font-weight:800; margin:0; }
+    .gh-desc { font-size:.82rem; color:var(--muted); line-height:1.45; }
+    .gh-meta { display:flex; gap:.35rem; flex-wrap:wrap; font-size:.68rem; font-weight:700; color:var(--muted); }
+    .gh-meta span { background:var(--surface2); border-radius:99px; padding:.1rem .5rem; }
+    .gh-status { font-size:.68rem; font-weight:800; padding:.12rem .5rem; border-radius:99px; background:var(--surface2); color:var(--muted); }
+    .gh-card.is-done .gh-status { background: rgba(34,197,94,.15); color:#15803d; }
+    .gh-card.is-started .gh-status { background: rgba(234,179,8,.18); color:#a16207; }
+    [data-theme="dark"] .gh-card.is-done .gh-status { color:#4ade80; }
+    [data-theme="dark"] .gh-card.is-started .gh-status { color:#facc15; }
+    .gh-card.is-done { opacity:.8; }
+    .gh-play { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--card-color); color:#fff; font-size:.8rem; }
+
+    /* New look: games page as a stage of colourful game tiles */
+    html:has(.gh-list), body:has(.gh-list) { background: radial-gradient(120% 60% at 50% -10%, #173a6b, #0e1f3d 55%, #081226) fixed; background-color: #081226; color: #f1f7f9; }
+    body:has(.gh-list) .games-hero h1 { font-family: Rubik, Inter, sans-serif; color: #fff; font-size: clamp(2rem, 6vw, 3.2rem); }
+    body:has(.gh-list) .games-hero p { color: #a9bdd6; }
+    body:has(.gh-list) .gradient-text { background: none; -webkit-text-fill-color: #f2b134; color: #f2b134; }
+    .gh-today { background: #fbf6ea !important; color: #16323a; border: none !important; border-radius: 22px !important; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+    .gh-today .gh-reset { color: #4b6870; } .gh-today .gh-reset b { color: #16323a; }
+    .gh-progress { background: #e8dfc9 !important; }
+    .gh-next-btn { background: #ff6b4a !important; box-shadow: 0 4px 0 #c94a2d; border-radius: 14px !important; font-family: Rubik, Inter, sans-serif; }
+    .gh-card { border: none !important; border-radius: 20px !important; color: #fff !important; background: linear-gradient(135deg, var(--st2), var(--st)) !important; box-shadow: 0 6px 0 rgba(0,0,0,.28); }
+    .gh-card:hover { transform: translateY(-3px); box-shadow: 0 9px 0 rgba(0,0,0,.28); }
+    .gh-card h2 { font-family: Rubik, Inter, sans-serif; font-size: 1.15rem !important; color: #fff; }
+    .gh-desc { color: rgba(255,255,255,.78) !important; }
+    .gh-meta span { background: rgba(255,255,255,.14) !important; color: rgba(255,255,255,.85) !important; }
+    .gh-icon { background: #fbf6ea !important; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+    .gh-status { background: rgba(255,255,255,.16) !important; color: #fff !important; }
+    .gh-card.is-done .gh-status { background: #22a06b !important; color: #fff !important; }
+    .gh-card.is-started .gh-status { background: #f2b134 !important; color: #3b2a05 !important; }
+    .gh-card.is-done { opacity: 1; }
+    .gh-play { background: #fbf6ea !important; color: #16323a !important; }
+    .gh-card[data-slug="wordle"] { --st:#0b3c49; --st2:#13627a; }
+    .gh-card[data-slug="word-scramble"] { --st:#0c2d5a; --st2:#1a5ba8; }
+    .gh-card[data-slug="emoji-geography"] { --st:#0e3b2c; --st2:#1b6e4b; }
+    .gh-card[data-slug="emoji-memory"] { --st:#3b1747; --st2:#7a2f8c; }
+    .gh-card[data-slug="sudoku"] { --st:#1b2140; --st2:#3a4685; }
+    .gh-card[data-slug="aetherforge"] { --st:#1a1238; --st2:#4a3394; }
+    .gh-card[data-slug="rock-paper-scissors"] { --st:#4a1220; --st2:#8c2440; }
+    body:has(.gh-list) .section-intro { background: rgba(0,0,0,.22); border-color: rgba(255,255,255,.1); color: #a9bdd6; }
+    body:has(.gh-list) .section-intro h2, body:has(.gh-list) .section-intro strong { color: #fff; }
+    .gh-section { max-width: 820px; margin: 2rem auto .2rem; padding: 0 1rem; font-family: Rubik, Inter, sans-serif; font-size: 1.4rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: .5rem; }
+    .gh-section span { font-size: .7rem; background: #f2b134; color: #3b2a05; border-radius: 99px; padding: .15rem .55rem; font-family: Inter, sans-serif; }
+    .gh-section-sub { max-width: 820px; margin: 0 auto .8rem; padding: 0 1rem; color: rgba(255,255,255,.7); font-size: .92rem; }
+    .gh-card[data-slug="emoji-court"] { --st:#4a2a06; --st2:#a8620c; }
+    .gh-card[data-slug="higher-or-lower-africa"] { --st:#0f3d1f; --st2:#2c7a3a; }
+    .gh-card[data-slug="excuse-duel"] { --st:#3a1650; --st2:#8a3aa8; }
+    .gh-card[data-slug="one-word-story"] { --st:#0b3550; --st2:#1d6f9c; }
+    .gh-card[data-slug="guess-the-price-kwacha"] { --st:#3d3208; --st2:#8a6d10; }
   </style>
 </Layout>

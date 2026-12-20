@@ -49,6 +49,15 @@ const redirects = Object.fromEntries([
   ['/tool/weather/', { status: 301, destination: '/tool/local-weather-7-day-forecast/' }],
 ]);
 
+/** Pages with a known last-changed date, so search engines see fresh content in the sitemap. */
+const sitemapLastmod = {
+  '/game/emoji-court/': '2026-12-20',
+  '/game/higher-or-lower-africa/': '2026-12-20',
+  '/game/excuse-duel/': '2026-12-20',
+  '/game/one-word-story/': '2026-12-20',
+  '/game/guess-the-price-kwacha/': '2026-12-20',
+};
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://zippywidgets.online',
@@ -56,7 +65,15 @@ export default defineConfig({
   outDir: './dist',
   trailingSlash: 'always',
   redirects,
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      serialize(item) {
+        const lastmod = sitemapLastmod[new URL(item.url).pathname];
+        if (lastmod) item.lastmod = lastmod;
+        return item;
+      },
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()]
   },
