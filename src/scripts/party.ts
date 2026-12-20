@@ -239,6 +239,15 @@ export async function sharePicture(spec: CardSpec, text: string, filename: strin
         if ((e as DOMException)?.name === 'AbortError') return '';
       }
     }
+    // Desktop: put the picture on the clipboard so it can be pasted into WhatsApp Web.
+    let pictureCopied = false;
+    try {
+      if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        pictureCopied = true;
+      }
+    } catch { /* not allowed here */ }
+    if (pictureCopied) return 'Picture copied. Paste it into WhatsApp Web or any chat.';
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

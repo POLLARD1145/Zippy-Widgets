@@ -309,6 +309,7 @@
     d.innerHTML = '<form method="dialog" class="zw-dialog-close-form"><button class="zw-dialog-x" aria-label="Close">✕</button></form>' +
       '<h2 id="zw-share-title">Share with friends</h2><img class="zw-share-img" alt="Your result card" />' +
       '<div class="zw-share-actions"><button type="button" class="zw-btn zw-btn-primary" data-act="native">📤 Share picture</button>' +
+      '<button type="button" class="zw-btn zw-btn-soft" data-act="copyimg">🖼️ Copy picture</button>' +
       '<button type="button" class="zw-btn zw-btn-soft" data-act="download">⬇️ Save picture</button>' +
       '<button type="button" class="zw-btn zw-btn-soft" data-act="copy">📋 Copy text</button>' +
       '<a class="zw-btn zw-btn-soft" data-act="whatsapp" target="_blank" rel="noopener">💬 WhatsApp</a>' +
@@ -317,40 +318,83 @@
     document.body.appendChild(d);
     return d;
   }
+  // Emoji-free version of a share text. Some WhatsApp apps turn every emoji in a
+  // wa.me link into "?" boxes, so links get plain text and the picture carries the grid.
+  function plainText(t) {
+    var strip = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{25A0}-\u{25FF}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}\u{20E3}\u{E0020}-\u{E007F}]/gu;
+    return t.split('\n').map(function (l) { return l.replace(strip, '').replace(/\s{2,}/g, ' ').trim(); })
+      .filter(function (l, i, a) { return l || (i > 0 && a[i - 1]); }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
   function share(o) {
     o = o || {};
     var slug = o.slug || currentSlug();
     o.slug = slug;
     var url = 'https://zippywidgets.online/game/' + slug + '/';
-    var text = (o.text || o.headline || '') .trim();
+    var text = (o.text || o.headline || '').trim();
     if (text.indexOf('zippywidgets.online') === -1) text += '\n' + url;
+    // Always end with a full, clickable link.
+    text = text.replace(/(^|\s)zippywidgets\.online\/game\//g, '$1https://zippywidgets.online/game/');
+    var plain = plainText(text);
+    if (plain.indexOf('Can you beat me?') === -1) plain = plain.replace(url, 'Can you beat me? ' + url);
     var canvas = drawCard(o);
     var d = shareDialog(), img = d.querySelector('.zw-share-img'), msg = d.querySelector('.zw-share-msg');
     msg.textContent = '';
     img.src = canvas.toDataURL('image/png');
     var fileName = 'zippywidgets-' + slug + '-' + today() + '.png';
     var blobP = new Promise(function (res) { canvas.toBlob(res, 'image/png'); });
-    var nativeBtn = d.querySelector('[data-act="native"]');
-    nativeBtn.hidden = !navigator.share;
-    nativeBtn.onclick = function () {
-      blobP.then(function (blob) {
-        var file = blob && typeof File === 'function' ? new File([blob], fileName, { type: 'image/png' }) : null;
-        var data = { title: 'ZippyWidgets', text: text };
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) data.files = [file];
-        else data.url = url;
+    var file = null, canFiles = false;
+    blobP.then(function (blob) {
+      if (!blob || typeof File !== 'function') return;
+      file = new File([blob], fileName, { type: 'image/png' });
+      try { canFiles = !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { canFiles = false; }
+      layout();
+    });
+    var canClipImg = !!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem);
+    var nativeBtn = d.querySelector('[data-act="native"]'), copyImgBtn = d.querySelector('[data-act="copyimg"]');
+    var dlBtn = d.querySelector('[data-act="download"]'), wa = d.querySelector('[data-act="whatsapp"]');
+    function layout() {
+      // Phones: share the picture through the share sheet (WhatsApp, Instagram, ...).
+      // Desktop: copy the picture to paste into WhatsApp Web, or save it.
+      nativeBtn.hidden = !canFiles && !navigator.share;
+      nativeBtn.textContent = canFiles ? '📤 Share picture' : '📤 Share';
+      copyImgBtn.hidden = canFiles || !canClipImg;
+      nativeBtn.classList.toggle('zw-btn-primary', !nativeBtn.hidden);
+      nativeBtn.classList.toggle('zw-btn-soft', nativeBtn.hidden);
+      copyImgBtn.classList.toggle('zw-btn-primary', nativeBtn.hidden && !copyImgBtn.hidden);
+      copyImgBtn.classList.toggle('zw-btn-soft', !(nativeBtn.hidden && !copyImgBtn.hidden));
+    }
+    layout();
+    function nativeShare() {
+      return blobP.then(function () {
+        var data = canFiles ? { files: [file], text: plain } : { title: 'ZippyWidgets', text: plain, url: url };
+        if (!canFiles) data.text = plain.replace(url, '').trim();
         return navigator.share(data);
-      }).catch(function (e) { if (e && e.name !== 'AbortError') msg.textContent = 'Sharing was blocked. Save the picture instead.'; });
+      }).then(function () { msg.textContent = ''; }, function (e) {
+        if (e && e.name === 'AbortError') return;
+        msg.textContent = 'Sharing was blocked here. Save or copy the picture instead.';
+      });
+    }
+    nativeBtn.onclick = nativeShare;
+    copyImgBtn.onclick = function () {
+      blobP.then(function (blob) {
+        return navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      }).then(function () {
+        msg.textContent = 'Picture copied. Paste it into WhatsApp Web or any chat.';
+      }, function () { dlBtn.onclick(); });
     };
-    d.querySelector('[data-act="download"]').onclick = function () {
+    dlBtn.onclick = function () {
       var a = document.createElement('a'); a.href = img.src; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
-      msg.textContent = 'Picture saved. Post it anywhere.';
+      msg.textContent = 'Picture saved. Attach it in WhatsApp or any app.';
     };
     d.querySelector('[data-act="copy"]').onclick = function () {
       var done = function () { msg.textContent = 'Copied. Paste it in any chat.'; };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { window.prompt('Copy your result:', text); });
       else window.prompt('Copy your result:', text);
     };
-    d.querySelector('[data-act="whatsapp"]').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+    // WhatsApp: on phones send the picture through the share sheet; elsewhere open
+    // WhatsApp with an emoji-free message so nothing arrives broken.
+    wa.href = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(plain);
+    wa.onclick = function (e) { if (canFiles) { e.preventDefault(); nativeShare(); } };
     d.querySelector('[data-act="x"]').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text);
     if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
   }
