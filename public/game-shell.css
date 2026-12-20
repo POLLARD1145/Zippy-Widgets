@@ -339,3 +339,18 @@ body:has(.zw-bar) .pg-seo .pg-card { background: rgba(0,0,0,.2); color: var(--mu
   --text: #f1f7f9; --muted: color-mix(in srgb, #ffffff 66%, var(--st2)); --surface2: rgba(255,255,255,.08); --border: rgba(255,255,255,.14); --accent-text: var(--acc); }
 body:has(.zw-bar) .pg-seo .pg-card h2, body:has(.zw-bar) .pg-seo .pg-card h3 { color: #fff; }
 body:has(.zw-bar) .pg-more a { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.12); color: #fff; }
+
+/* ═════════════ Icons (Lucide, inline SVG) ═════════════ */
+.zw-i { width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -0.2em; display: inline-block; }
+.zw-i-l { margin-right: .4em; }
+.zw-i-r { margin-left: .35em; }
+.zw-i-solo { width: 1.25em; height: 1.25em; vertical-align: middle; }
+.zw-icon-btn .zw-i { width: 20px; height: 20px; }
+.zw-icon-btn, .zw-dialog-x { display: inline-flex; align-items: center; justify-content: center; }
+.zw-bar-back { display: inline-flex; align-items: center; gap: .3rem; }
+.zw-bar-back .zw-i { width: 18px; height: 18px; }
+.gh-section .zw-i { width: 1.1em; height: 1.1em; color: #f2b134; }
+.gh-play .zw-i { width: 16px; height: 16px; margin: 0 0 0 2px; fill: currentColor; }
+.gh-meta .zw-i { width: 12px; height: 12px; margin-right: .25em; vertical-align: -0.1em; }
+.gh-status .zw-i { width: 11px; height: 11px; margin-right: .25em; vertical-align: -0.05em; stroke-width: 3; }
+button .zw-i-solo:only-child { margin: 0; }

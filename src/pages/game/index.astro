@@ -8,6 +8,7 @@ const title = 'Best Free Online Games — No Login, No Download | ZippyWidgets';
 const description = 'Play free online games instantly with no login or download: daily word puzzles, sudoku, memory, flag quizzes and card games.';
 const canonical = 'https://zippywidgets.online/game/';
 import { PARTY_GAMES } from '@data/party-games';
+import { icon } from '@data/icons';
 const liveParty = PARTY_GAMES.filter((g) => g.live);
 const coreGames = [
   {
@@ -232,7 +233,7 @@ const itemList = { ...{"@context": "https://schema.org", "@type": "ItemList", "n
     </div>
 
     {liveParty.length > 0 && (<>
-      <h2 class="gh-section">🎉 Party games <span>New</span></h2>
+      <h2 class="gh-section"><Fragment set:html={icon('party-popper')} /> Party games <span>New</span></h2>
       <p class="gh-section-sub">Funny daily games to play with friends, family or the group chat.</p>
     </>)}
     <div class="gh-list gh-party">
@@ -380,5 +381,14 @@ const itemList = { ...{"@context": "https://schema.org", "@type": "ItemList", "n
     .gh-card[data-slug="excuse-duel"] { --st:#3a1650; --st2:#8a3aa8; }
     .gh-card[data-slug="one-word-story"] { --st:#0b3550; --st2:#1d6f9c; }
     .gh-card[data-slug="guess-the-price-kwacha"] { --st:#3d3208; --st2:#8a6d10; }
+    .zw-i { width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -0.2em; display: inline-block; }
+    .zw-i-l { margin-right: .4em; }
+    .zw-i-r { margin-left: .35em; }
+    .zw-i-solo { width: 1.25em; height: 1.25em; vertical-align: middle; }
+    .gh-section .zw-i { width: 1.1em; height: 1.1em; color: #f2b134; }
+    .gh-play .zw-i { width: 16px; height: 16px; margin: 0 0 0 2px; fill: currentColor; }
+    .gh-meta .zw-i { width: 12px; height: 12px; margin-right: .25em; vertical-align: -0.1em; }
+    .gh-status .zw-i { width: 11px; height: 11px; margin-right: .25em; vertical-align: -0.05em; stroke-width: 3; }
+    .gh-next-btn .zw-i { fill: currentColor; }
   </style>
 </Layout>
