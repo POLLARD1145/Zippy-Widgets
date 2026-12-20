@@ -65,6 +65,7 @@ const searchIndex = [
 ];
 
 const isGamePage = pathname.startsWith('/game/') && pathname !== '/game/';
+import { icon } from '@data/icons';
 ---
 <nav class="navbar">
   <a class="nav-brand" href="/">
@@ -75,21 +76,23 @@ const isGamePage = pathname.startsWith('/game/') && pathname !== '/game/';
     ZippyWidgets
   </a>
   <div class="nav-search" id="navSearch">
-    <span class="nav-search-icon" aria-hidden="true">🔍</span>
+    <span class="nav-search-field">
+    <span class="nav-search-icon" aria-hidden="true"><Fragment set:html={icon('search')} /></span>
     <input class="nav-search-input" id="navSearchInput" type="search" placeholder="Search tools, games & guides…" autocomplete="off" aria-label="Search tools and games" aria-controls="searchResults" aria-expanded="false" />
-    <button class="nav-search-btn" id="navSearchBtn" aria-label="Open search" aria-expanded="false">🔍</button>
+    </span>
+    <button class="nav-search-btn" id="navSearchBtn" aria-label="Open search" aria-expanded="false"><Fragment set:html={icon('search')} /></button>
     <div class="search-results" id="searchResults" role="listbox" aria-label="Search results"></div>
   </div>
   <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
     <span></span><span></span><span></span>
   </button>
-  <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle light/dark mode">☀️</button>
+  <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle light/dark mode"><Fragment set:html={icon('sun', 'ti-sun') + icon('moon', 'ti-moon')} /></button>
   {isGamePage && (
-    <button class="theme-toggle" id="muteToggle" onclick="toggleMute()" aria-label="Toggle sound">🔊</button>
+    <button class="theme-toggle" id="muteToggle" onclick="toggleMute()" aria-label="Toggle sound"><Fragment set:html={icon('volume-2')} /></button>
   )}
   <div class="nav-links" id="navLinks">
     <div class="nav-dropdown">
-      <button class={isToolsActive() ? 'nav-pill active' : 'nav-pill'} aria-haspopup="true" aria-expanded="false" id="toolsDropdownBtn">Tools ▾</button>
+      <button class={isToolsActive() ? 'nav-pill active' : 'nav-pill'} aria-haspopup="true" aria-expanded="false" id="toolsDropdownBtn">Tools <Fragment set:html={icon('chevron-down', 'nav-caret')} /></button>
       <div class="dropdown-menu" aria-labelledby="toolsDropdownBtn">
         {toolLinks.map(tool => (
           <a class={isActive(tool.href) ? 'active' : ''} href={tool.href}>

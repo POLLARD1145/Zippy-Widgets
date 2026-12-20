@@ -1051,3 +1051,15 @@ textarea { resize: vertical; line-height: 1.6; }
 
   .footer { padding: 2.25rem 1rem 1.5rem; font-size: .82rem; }
 }
+
+/* ── Nav icons (Lucide, inline SVG) ── */
+.zw-i { width: 1.15em; height: 1.15em; flex-shrink: 0; display: inline-block; vertical-align: -0.2em; }
+.nav-search-field { position: relative; display: flex; align-items: center; }
+.nav-search-icon .zw-i { width: 16px; height: 16px; }
+.nav-search-btn .zw-i, .theme-toggle .zw-i { width: 18px; height: 18px; }
+.theme-toggle .ti-moon { display: none; }
+[data-theme="light"] .theme-toggle .ti-sun { display: none; }
+[data-theme="light"] .theme-toggle .ti-moon { display: inline-block; }
+.nav-caret { width: 14px; height: 14px; vertical-align: -2px; margin-left: 1px; transition: transform .15s; }
+.nav-dropdown.open .nav-caret { transform: rotate(180deg); }
+@media (max-width: 860px) { .nav-search-field { position: static; } }

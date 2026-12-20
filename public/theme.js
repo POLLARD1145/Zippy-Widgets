@@ -39,7 +39,7 @@
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     var btn = document.getElementById('themeToggle');
-    if (btn) btn.textContent = theme === 'light' ? '🌙' : '☀️';
+    if (btn && !btn.querySelector('svg')) btn.textContent = theme === 'light' ? '🌙' : '☀️';
   }
 
   /* ── Determine initial theme ── */
